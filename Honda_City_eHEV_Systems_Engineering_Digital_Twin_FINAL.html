@@ -1,0 +1,2217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HONDA CITY e:HEV — Hybrid Powertrain Digital Twin</title>
+<style>
+  :root {
+    --navy: #101D2B;
+    --graphite: #202A35;
+    --white: #FFFFFF;
+    --silver: #F2F4F5;
+    --eblue: #1689D4;
+    --teal: #16A085;
+    --amber: #E5A12B;
+    --mech: #E06D1B;
+    --border: #DCE2E8;
+    --border-dark: #253649;
+    --text: #101D2B;
+    --muted: #5C6B7A;
+    --mono: "SFMono-Regular", "Consolas", "Liberation Mono", "Menlo", monospace;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--sans);
+    background: var(--silver);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ======================== TOP HEADER ======================== */
+  header.oem-header {
+    position: sticky;
+    top: 0;
+    z-index: 200;
+    background: var(--navy);
+    color: var(--white);
+    border-bottom: 1px solid var(--border-dark);
+  }
+  .oem-header-inner {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 24px;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand-lockup {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    white-space: nowrap;
+  }
+  .brand-lockup h1 {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    color: var(--white);
+  }
+  .brand-lockup span {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: #8FB8D8;
+    text-transform: uppercase;
+  }
+  @media (max-width: 1120px) { .brand-lockup span { display: none; } }
+
+  nav.oem-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    height: 100%;
+  }
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: #B4C2D0;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    padding: 0 12px;
+    height: 54px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.18s, border-color 0.18s;
+  }
+  .nav-link:hover { color: var(--white); }
+  .nav-link.active { color: var(--white); border-bottom-color: var(--eblue); }
+
+  .hdr-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .btn-hdr {
+    font-family: var(--sans);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 3px;
+    border: 1px solid #2F4359;
+    background: #172739;
+    color: #E3ECF5;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .btn-hdr:hover { background: #20364D; border-color: var(--eblue); }
+  .btn-hdr.active { background: var(--eblue); border-color: var(--eblue); color: var(--white); }
+  .btn-hdr.subtle-reset { background: transparent; border-color: #36495E; color: #CBD5E1; }
+  .btn-hdr.subtle-reset:hover { border-color: var(--amber); color: var(--white); }
+  .pres-nav-group { display: none; gap: 4px; align-items: center; }
+  body.pres-mode .pres-nav-group { display: flex; }
+  body.pres-mode .hide-pres { display: none !important; }
+
+  /* ======================== GUIDED DEMO BANNER ======================== */
+  #demoBanner {
+    display: none;
+    background: #142638;
+    color: var(--white);
+    border-bottom: 2px solid var(--eblue);
+    padding: 10px 24px;
+  }
+  #demoBanner.visible { display: block; }
+  .demo-inner {
+    max-width: 1440px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .demo-step-pill {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    background: var(--eblue);
+    color: var(--white);
+    padding: 2px 8px;
+    border-radius: 2px;
+    margin-right: 8px;
+  }
+  .demo-controls { display: flex; gap: 6px; }
+
+  /* ======================== BANDS & HEADINGS ======================== */
+  .band { width: 100%; scroll-margin-top: 56px; }
+  body:has(#demoBanner.visible) .band { scroll-margin-top: 108px; }
+  .band-navy { background: var(--navy); color: var(--white); }
+  .band-white { background: var(--white); color: var(--text); border-top: 1px solid var(--border); }
+  .band-silver { background: var(--silver); color: var(--text); border-top: 1px solid var(--border); }
+
+  .band-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 36px 28px;
+  }
+
+  body.pres-mode .band:not(.pres-focus) { display: none; }
+  body.pres-mode .band.pres-focus .band-inner { padding-top: 24px; padding-bottom: 24px; }
+
+  .sec-eyebrow {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .sec-eyebrow-left { display: flex; flex-direction: column; gap: 3px; }
+  .eyebrow-tag {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--eblue);
+  }
+  .sec-heading {
+    font-size: clamp(21px, 2.1vw, 27px);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.18;
+    color: var(--navy);
+  }
+  .sec-lead { font-size: 13.5px; color: var(--muted); margin-top: 3px; }
+
+  /* Inline Info Popover */
+  .info-wrap { position: relative; display: inline-flex; align-items: center; }
+  .info-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 25px;
+    padding: 0 9px;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+    background: var(--white);
+    color: var(--graphite);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .band-navy .info-btn, .hero-section .info-btn {
+    background: #172A3D;
+    border-color: #2E465E;
+    color: #CBD5E1;
+  }
+  .studio-wrapper .info-btn {
+    background: rgba(255,255,255,0.95);
+    border-color: #C6D0DA;
+    color: var(--navy);
+  }
+  .info-btn:hover { border-color: var(--eblue); color: var(--eblue); }
+  .info-popover {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    width: 315px;
+    background: var(--white);
+    color: var(--text);
+    border: 1px solid #B8C4D0;
+    border-top: 3px solid var(--eblue);
+    border-radius: 3px;
+    padding: 10px 12px;
+    font-size: 12px;
+    line-height: 1.45;
+    box-shadow: 0 8px 24px rgba(16,29,43,0.16);
+    z-index: 60;
+    text-align: left;
+    font-weight: 400;
+  }
+  .info-popover.left-anchor { left: 0; right: auto; }
+  .info-wrap.open .info-popover { display: block; }
+
+  .pill {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 2px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .pill-oem { background: #E7F3FC; color: #0F67A6; }
+  .pill-ext { background: #EAEEF2; color: #364554; }
+  .pill-assump { background: #FDF3DF; color: #996306; }
+  .pill-pass { background: #E3F6F1; color: #0E7762; }
+  .pill-warn { background: #FDF3DF; color: #996306; }
+
+  /* ======================== SECTION 01: LARGE 3D HERO ======================== */
+  .hero-section { background: var(--navy); color: var(--white); }
+  .hero-top {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 18px 28px 14px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .hero-kicker {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #6CC0F5;
+    margin-bottom: 4px;
+  }
+  .hero-title {
+    font-size: clamp(26px, 3vw, 38px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+    color: var(--white);
+  }
+  .hero-subtitle {
+    font-size: 14px;
+    color: #9FB3C6;
+    margin-top: 4px;
+  }
+  .hero-top-meta { display: flex; align-items: center; gap: 8px; }
+  .shev-pill {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 5px 10px;
+    border: 1px solid #2A3F55;
+    background: #162637;
+    color: #D2E0ED;
+    border-radius: 3px;
+  }
+
+  /* Large Full-Width 3D Vehicle Viewport */
+  .studio-wrapper {
+    position: relative;
+    width: 100%;
+    height: clamp(500px, calc(100vh - 178px), 740px);
+    background: radial-gradient(ellipse at 50% 42%, #FFFFFF 0%, #F2F4F5 58%, #DDE3EA 100%);
+    border-top: 1px solid #243649;
+    border-bottom: 1px solid #243649;
+    overflow: hidden;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+  }
+  .studio-wrapper:active { cursor: grabbing; }
+  .studio-wrapper.dragover { outline: 3px dashed var(--eblue); outline-offset: -4px; }
+  body.pres-mode .studio-wrapper {
+    height: clamp(500px, calc(100vh - 224px), 720px);
+  }
+  canvas#veh3dCanvas, canvas#veh3dOverlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  canvas#veh3dOverlay { pointer-events: none; }
+
+  .stage-tl { position: absolute; top: 16px; left: 24px; z-index: 6; display: flex; align-items: center; gap: 8px; }
+  .stage-tr { position: absolute; top: 16px; right: 24px; z-index: 6; display: flex; align-items: center; gap: 8px; }
+  .live-mode-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--navy);
+    color: var(--white);
+    padding: 6px 12px;
+    border-radius: 3px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    border-left: 3px solid var(--eblue);
+  }
+  .live-mode-chip .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--eblue); }
+  .live-mode-chip.mode-regen, .live-mode-chip.mode-charge { border-left-color: var(--teal); }
+  .live-mode-chip.mode-regen .dot, .live-mode-chip.mode-charge .dot { background: var(--teal); }
+  .live-mode-chip.mode-hybrid { border-left-color: var(--amber); }
+  .live-mode-chip.mode-hybrid .dot { background: var(--amber); }
+  .live-mode-chip.mode-engine { border-left-color: var(--mech); }
+  .live-mode-chip.mode-engine .dot { background: var(--mech); }
+
+  .stage-bl { position: absolute; bottom: 16px; left: 24px; z-index: 7; display: flex; gap: 8px; align-items: center; }
+  .stage-br { position: absolute; bottom: 16px; right: 24px; z-index: 7; display: flex; gap: 8px; align-items: center; }
+
+  .btn-explore {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--white);
+    color: var(--navy);
+    border: 1px solid #C6D0DA;
+    border-radius: 3px;
+    padding: 7px 13px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(16,29,43,0.08);
+    transition: all 0.16s;
+  }
+  .btn-explore:hover { border-color: var(--eblue); color: var(--eblue); }
+  .btn-explore.active { background: var(--navy); color: var(--white); border-color: var(--navy); }
+
+  .cam-capsule {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 7;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    background: var(--navy);
+    padding: 4px;
+    border-radius: 4px;
+    box-shadow: 0 4px 14px rgba(16,29,43,0.20);
+  }
+  .btn-cam-pill {
+    background: transparent;
+    border: none;
+    color: #CBD5E1;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 6px 10px;
+    border-radius: 2px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.15s, color 0.15s;
+    white-space: nowrap;
+  }
+  .btn-cam-pill:hover { background: #1D3147; color: var(--white); }
+  .btn-cam-pill.active { background: var(--eblue); color: var(--white); }
+  .btn-cam-pill.teal-on { background: var(--teal); color: var(--white); }
+  .cam-sep { width: 1px; height: 18px; background: #293D52; margin: 0 2px; }
+  .cam-dropdown-wrap { position: relative; }
+  .cam-dropdown {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 0;
+    background: var(--navy);
+    border: 1px solid #2E465E;
+    border-radius: 3px;
+    padding: 4px;
+    min-width: 110px;
+    box-shadow: 0 8px 20px rgba(16,29,43,0.28);
+  }
+  .cam-dropdown-wrap.open .cam-dropdown { display: flex; flex-direction: column; gap: 2px; }
+  .cam-dropdown .btn-cam-pill { width: 100%; justify-content: flex-start; }
+
+  @media (max-width: 980px) {
+    .studio-wrapper { height: 470px; }
+    .stage-bl, .stage-br { bottom: 60px; }
+  }
+
+  /* Component Inspection Markers (Hidden by default) */
+  .markers-layer { position: absolute; inset: 0; pointer-events: none; z-index: 5; display: none; }
+  .markers-layer.visible { display: block; }
+  .marker-dot-btn {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--navy);
+    color: var(--white);
+    border: 1.5px solid var(--eblue);
+    border-radius: 3px;
+    padding: 3px 8px 3px 4px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(16,29,43,0.22);
+    transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+    white-space: nowrap;
+  }
+  .marker-dot-btn:hover, .marker-dot-btn.selected { background: var(--eblue); border-color: var(--white); }
+  .marker-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 2px;
+    background: var(--eblue);
+    color: var(--white);
+    font-size: 9.5px;
+  }
+  .marker-dot-btn.selected .marker-num { background: var(--white); color: var(--eblue); }
+
+  .inspector-card {
+    position: absolute;
+    top: 56px;
+    left: 24px;
+    width: min(330px, calc(100% - 48px));
+    background: var(--white);
+    border: 1px solid #C6D0DA;
+    border-top: 3px solid var(--eblue);
+    border-radius: 3px;
+    padding: 12px 14px;
+    z-index: 8;
+    display: none;
+    box-shadow: 0 8px 24px rgba(16,29,43,0.14);
+  }
+  .inspector-card.open { display: block; }
+  .insp-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+  .insp-title { font-weight: 700; font-size: 13.5px; color: var(--navy); }
+  .insp-close {
+    border: 1px solid var(--border);
+    background: var(--silver);
+    color: var(--navy);
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 2px;
+    cursor: pointer;
+  }
+  .insp-role { font-size: 12px; color: var(--graphite); line-height: 1.45; margin-bottom: 8px; }
+  .insp-param { font-family: var(--mono); font-size: 11.5px; font-weight: 700; color: var(--eblue); margin-bottom: 8px; }
+  .insp-foot {
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--muted);
+  }
+
+  .studio-loader {
+    position: absolute;
+    inset: 0;
+    background: rgba(242,244,245,0.95);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    gap: 10px;
+    z-index: 12;
+    color: var(--navy);
+  }
+  .studio-loader.hidden { display: none; }
+
+  .pres-hero-telem {
+    display: none;
+    background: #162637;
+    border-top: 1px solid #263A50;
+    padding: 10px 28px;
+  }
+  body.pres-mode .pres-hero-telem { display: block; }
+  .pres-hero-telem-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: #E2E8F0;
+  }
+
+  /* ======================== SECTION 02: VEHICLE SPECIFICATIONS ======================== */
+  .specs-hero-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: var(--navy);
+    color: var(--white);
+    border-radius: 4px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .spec-hero-cell {
+    padding: 20px 20px;
+    border-right: 1px solid #223447;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .spec-hero-cell:last-child { border-right: none; }
+  .spec-hero-val {
+    font-size: clamp(24px, 2.2vw, 32px);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  .spec-hero-val.blue { color: #5BB8F5; }
+  .spec-hero-val.teal { color: #45D1B6; }
+  .spec-hero-lbl {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #93A8BD;
+  }
+
+  .specs-grid-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  @media (max-width: 960px) {
+    .specs-hero-strip { grid-template-columns: repeat(2, 1fr); }
+    .spec-hero-cell { border-bottom: 1px solid #223447; }
+    .specs-grid-cards { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 600px) {
+    .specs-grid-cards { grid-template-columns: 1fr; }
+  }
+
+  /* ======================== COMMON UI & GRIDS ======================== */
+  .btn-ui {
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 7px 13px;
+    border-radius: 3px;
+    border: 1px solid var(--eblue);
+    background: var(--eblue);
+    color: var(--white);
+    cursor: pointer;
+    transition: filter 0.15s;
+  }
+  .btn-ui:hover { filter: brightness(1.08); }
+  .btn-ui.secondary { background: var(--white); color: var(--navy); border-color: #C4CED8; }
+  .btn-ui.secondary:hover { border-color: var(--eblue); color: var(--eblue); }
+  .btn-ui.sm { padding: 4px 10px; font-size: 11px; }
+
+  .metric-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--eblue);
+    border-radius: 4px;
+    padding: 15px 17px;
+  }
+  .metric-card.teal { border-top-color: var(--teal); }
+  .metric-card.amber { border-top-color: var(--amber); }
+  .metric-card.navy { border-top-color: var(--navy); }
+  .metric-k {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .metric-v {
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-top: 5px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.015em;
+  }
+  .metric-sub { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  @media (max-width: 1080px) { .grid-5 { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  /* ======================== SECTION 03: ARCHITECTURE & MODES ======================== */
+  .mode-selector-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 960px) { .mode-selector-grid { grid-template-columns: repeat(2, 1fr); } }
+  .mode-card-btn {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 12px 13px;
+    background: var(--silver);
+    border: 1px solid var(--border);
+    border-bottom: 3px solid transparent;
+    border-radius: 4px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.16s;
+  }
+  .mode-card-btn:hover { background: #E9EEF3; border-color: #B8C4D0; }
+  .mode-card-btn.active {
+    background: var(--navy);
+    color: var(--white);
+    border-color: var(--navy);
+    border-bottom-color: var(--eblue);
+  }
+  .mode-card-btn.active.m-regen, .mode-card-btn.active.m-charge { border-bottom-color: var(--teal); }
+  .mode-card-btn.active.m-engine { border-bottom-color: var(--mech); }
+  .mode-card-btn.active.m-hybrid { border-bottom-color: var(--amber); }
+
+  .mode-ico {
+    width: 34px;
+    height: 34px;
+    border-radius: 3px;
+    background: var(--white);
+    color: var(--navy);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .mode-card-btn.active .mode-ico { background: #1D3147; color: #FFFFFF; }
+  .mode-lbl-title { font-size: 12px; font-weight: 700; letter-spacing: 0.02em; line-height: 1.2; }
+  .mode-lbl-path { font-family: var(--mono); font-size: 9.5px; color: var(--muted); margin-top: 2px; }
+  .mode-card-btn.active .mode-lbl-path { color: #9DB1C4; }
+
+  .mode-oneline {
+    background: var(--silver);
+    border-left: 4px solid var(--eblue);
+    padding: 10px 14px;
+    border-radius: 3px;
+    font-size: 13px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .svg-stage {
+    border: 1px solid var(--border);
+    background: #FAFBFD;
+    border-radius: 4px;
+    padding: 10px;
+    overflow-x: auto;
+  }
+  svg.pt-svg { width: 100%; height: auto; min-width: 780px; display: block; }
+  .flow-path {
+    fill: none;
+    stroke-width: 4;
+    stroke-linecap: round;
+    opacity: 0.18;
+    stroke: #94A3B8;
+    transition: stroke 0.2s, opacity 0.2s;
+  }
+  .flow-path.active-elec { stroke: #1689D4; opacity: 1; stroke-dasharray: 10 8; animation: flowFwd 0.8s linear infinite; }
+  .flow-path.active-mech { stroke: #E06D1B; opacity: 1; stroke-dasharray: 10 8; animation: flowFwd 0.8s linear infinite; }
+  .flow-path.active-regen { stroke: #16A085; opacity: 1; stroke-dasharray: 10 8; animation: flowFwd 0.8s linear infinite; }
+  @keyframes flowFwd { from { stroke-dashoffset: 36; } to { stroke-dashoffset: 0; } }
+  .pt-node rect { fill: #FFFFFF; stroke: #B8C4D0; stroke-width: 1.5; transition: all 0.2s; }
+  .pt-node.node-elec rect { fill: #EDF6FD; stroke: #1689D4; stroke-width: 2.2; }
+  .pt-node.node-mech rect { fill: #FEF4EC; stroke: #E06D1B; stroke-width: 2.2; }
+  .pt-node.node-regen rect { fill: #EAF8F4; stroke: #16A085; stroke-width: 2.2; }
+  .pt-node.node-off { opacity: 0.45; }
+
+  /* ======================== SECTION 04: CONTROL BENCH ======================== */
+  .bench-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px;
+  }
+  .ctrl-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  @media (max-width: 960px) { .ctrl-grid { grid-template-columns: repeat(2, 1fr); } }
+  .ctrl-box {
+    background: var(--silver);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 10px 12px;
+  }
+  .ctrl-box label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 6px;
+  }
+  .ctrl-box label span { font-family: var(--mono); color: var(--eblue); font-weight: 700; }
+  .ctrl-box input[type=range] { width: 100%; accent-color: var(--eblue); cursor: pointer; }
+
+  /* ======================== SECTION 05: e:HEV vs ICE COMPARISON ======================== */
+  .cmp-variant-card {
+    background: var(--silver);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--navy);
+    border-radius: 4px;
+    padding: 18px 20px;
+  }
+  .cmp-variant-card.ehev { background: #F5FAFE; border-color: #C7E1F5; border-top-color: var(--teal); }
+  .cmp-variant-card h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .cmp-list { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--graphite); }
+  .cmp-list li::before { content: "• "; color: var(--eblue); font-weight: 700; }
+  .cmp-variant-card.ehev .cmp-list li::before { color: var(--teal); }
+
+  .cmp-bars-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px 22px;
+    margin-top: 16px;
+  }
+  .cmp-metric-row {
+    display: grid;
+    grid-template-columns: 165px 1fr 180px;
+    gap: 16px;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .cmp-metric-row:last-child { border-bottom: none; }
+  @media (max-width: 820px) { .cmp-metric-row { grid-template-columns: 1fr; gap: 8px; } }
+  .cmp-m-label { font-weight: 700; font-size: 13px; color: var(--navy); }
+  .cmp-m-delta { font-family: var(--mono); font-size: 11.5px; font-weight: 700; text-align: right; color: var(--teal); }
+  .cmp-m-delta.amber { color: var(--amber); }
+
+  .bar-pair { display: flex; flex-direction: column; gap: 6px; }
+  .bar-line { display: flex; align-items: center; gap: 10px; }
+  .bar-tag { font-family: var(--mono); font-size: 10.5px; font-weight: 700; width: 64px; color: var(--muted); }
+  .bar-bg { flex: 1; height: 14px; background: #EAEFF4; border-radius: 2px; overflow: hidden; }
+  .bar-val { height: 100%; border-radius: 2px; }
+  .bar-val.teal { background: var(--teal); }
+  .bar-val.blue { background: var(--eblue); }
+  .bar-val.amber { background: var(--amber); }
+  .bar-val.slate { background: #7B8A99; }
+  .bar-num { font-family: var(--mono); font-size: 12.5px; font-weight: 700; width: 92px; text-align: right; color: var(--navy); font-variant-numeric: tabular-nums; }
+
+  .source-note {
+    margin-top: 14px;
+    font-size: 11.5px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== HEADER & 5-SECTION NAVIGATION ==================== -->
+<header class="oem-header">
+  <div class="oem-header-inner">
+    <div class="brand-lockup">
+      <h1>HONDA CITY e:HEV</h1>
+      <span>HYBRID POWERTRAIN DIGITAL TWIN</span>
+    </div>
+
+    <nav class="oem-nav hide-pres" id="mainNav">
+      <a class="nav-link active" href="#sec-overview" data-sec="sec-overview" onclick="focusSection('sec-overview', this, event)">Overview</a>
+      <a class="nav-link" href="#sec-specs" data-sec="sec-specs" onclick="focusSection('sec-specs', this, event)">Specifications</a>
+      <a class="nav-link" href="#sec-arch" data-sec="sec-arch" onclick="focusSection('sec-arch', this, event)">Architecture</a>
+      <a class="nav-link" href="#sec-bench" data-sec="sec-bench" onclick="focusSection('sec-bench', this, event)">Control Bench</a>
+      <a class="nav-link" href="#sec-compare" data-sec="sec-compare" onclick="focusSection('sec-compare', this, event)">e:HEV vs ICE</a>
+    </nav>
+
+    <div class="hdr-actions">
+      <div class="pres-nav-group">
+        <button class="btn-hdr" onclick="presStep(-1)">◀ Prev</button>
+        <button class="btn-hdr" onclick="presStep(1)">Next ▶</button>
+      </div>
+      <button class="btn-hdr" id="btnPresMode" onclick="togglePresentationMode()">Presentation</button>
+      <button class="btn-hdr active" id="btnGuidedDemo" onclick="startGuidedDemo()">▶ Guided Demo</button>
+      <button class="btn-hdr subtle-reset hide-pres" onclick="resetBaseline()" title="Reset sliders & active operating mode">Reset</button>
+    </div>
+  </div>
+
+  <!-- ==================== GUIDED DEMO BANNER (INSIDE STICKY HEADER) ==================== -->
+  <div id="demoBanner">
+    <div class="demo-inner">
+      <div style="flex:1; min-width:260px;">
+        <span class="demo-step-pill" id="demoStepBadge">STEP 1 / 9</span>
+        <strong id="demoStepTitle">Honda City e:HEV 3D Showcase</strong> —
+        <span id="demoStepDesc" style="color:#CBD5E1; font-size:13px;">Large interactive studio model of the Honda City with hidden-by-default engineering markers and front 3/4 view.</span>
+      </div>
+      <div class="demo-controls">
+        <button class="btn-hdr" onclick="advanceDemo(-1)">◀ Back</button>
+        <button class="btn-hdr" id="btnDemoAuto" onclick="toggleDemoAuto()">Auto: OFF</button>
+        <button class="btn-hdr active" onclick="advanceDemo(1)">Next ▶</button>
+        <button class="btn-hdr subtle-reset" onclick="stopGuidedDemo()">Exit</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ==================== 1. VEHICLE OVERVIEW (LARGE 3D HONDA CITY) ==================== -->
+<section class="band hero-section pres-focus" id="sec-overview">
+  <div class="hero-top">
+    <div>
+      <div class="hero-kicker">HONDA CITY e:HEV &nbsp;·&nbsp; 2026 ZX e-CVT R · TEAM T20</div>
+      <h2 class="hero-title">The Power of Intelligent Hybrid</h2>
+      <div class="hero-subtitle">Strong Hybrid Electric Vehicle · Systems Engineering Digital Twin</div>
+    </div>
+    <div class="hero-top-meta">
+      <span class="shev-pill">STRONG HYBRID | NON-PLUG-IN</span>
+      <div class="info-wrap">
+        <button class="info-btn" onclick="toggleInfo(this)" title="About Strong Hybrid Classification">ⓘ</button>
+        <div class="info-popover">
+          <strong>Self-Charging Strong Hybrid (SHEV)</strong><br>
+          Battery receives energy solely from regenerative braking and the 70 kW engine-generator; zero external charger or plug-in port. Study Digital Twin (Vishal T &amp; Vishal M · 23EEE361).
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Maximized Interactive 3D Showcase -->
+  <div class="studio-wrapper" id="vehDropZone">
+    <canvas id="veh3dCanvas" aria-label="Interactive 3D Honda City Model"></canvas>
+    <canvas id="veh3dOverlay"></canvas>
+
+    <div class="stage-tl">
+      <div class="info-wrap">
+        <button class="info-btn" onclick="toggleInfo(this)" title="3D Model Reference Information">ⓘ 2017 Exterior Ref.</button>
+        <div class="info-popover left-anchor">
+          <strong>Visual Reference: <code>honda_city_2017.glb</code></strong><br>
+          4th-generation 2017 Honda City exterior mesh used for interactive studio visualization. Engineering specifications, architecture logic, and telemetry apply to the studied <strong>2026 5th-Gen City e:HEV (ZX e-CVT R)</strong>.
+        </div>
+      </div>
+    </div>
+
+    <div class="stage-tr">
+      <div class="live-mode-chip" id="veh3dModeChip">
+        <span class="dot"></span>
+        <span id="veh3dModeText">EV DRIVE · 45 km/h · +14.9 kW</span>
+      </div>
+    </div>
+
+    <!-- Component Markers (Hidden by default) -->
+    <div class="markers-layer" id="veh3dMarkers"></div>
+
+    <!-- Compact Marker Inspection Popup -->
+    <div class="inspector-card" id="veh3dInspector">
+      <div class="insp-top">
+        <div>
+          <div class="insp-title" id="inspTitle">Component</div>
+          <span class="pill pill-assump" id="inspBadge" style="margin-top:3px;">ILLUSTRATIVE PLACEMENT</span>
+        </div>
+        <button class="insp-close" onclick="closeMarkerInspector()">✕</button>
+      </div>
+      <div class="insp-role" id="inspRole"></div>
+      <div class="insp-param" id="inspParam"></div>
+      <div class="insp-foot">
+        <span id="inspActivity">Activity 1</span>
+        <button class="btn-ui sm" onclick="jumpToInspSection()">Inspect Section ▶</button>
+      </div>
+    </div>
+
+    <!-- GLB Loader / Local File Fallback -->
+    <div class="studio-loader" id="veh3dLoader">
+      <div id="veh3dLoadMsg" style="font-weight:700; font-size:14px;">Loading <code>honda_city_2017.glb</code>...</div>
+      <div id="veh3dLoadSub" style="font-size:12px; color:var(--muted); max-width:420px;">Preparing automotive studio lighting and exterior geometry.</div>
+      <div id="veh3dFileBtns" style="display:none; gap:8px; flex-wrap:wrap; justify-content:center;">
+        <input type="file" id="vehGlbInput" accept=".glb" style="display:none" onchange="handleGlbFileSelect(this.files[0])">
+        <button class="btn-ui" onclick="document.getElementById('vehGlbInput').click()">Load honda_city_2017.glb</button>
+        <button class="btn-ui secondary" onclick="fetchDefaultGlb()">Retry Auto-Load</button>
+      </div>
+    </div>
+
+    <div class="stage-bl">
+      <button class="btn-explore" id="btnExploreMarkers" onclick="toggleMarkers()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        EXPLORE COMPONENTS
+      </button>
+    </div>
+
+    <div class="cam-capsule" title="Drag: Rotate · Scroll: Zoom · Right/Shift+Drag: Pan">
+      <button class="btn-cam-pill active" id="camBtn-front34" onclick="setCamPreset('front34')" title="Front Three-Quarter View">FRONT 3/4</button>
+      <button class="btn-cam-pill" id="camBtn-side" onclick="setCamPreset('side')" title="Side Profile View">SIDE</button>
+      <button class="btn-cam-pill" id="camBtn-rear34" onclick="setCamPreset('rear34')" title="Rear Three-Quarter View">REAR 3/4</button>
+      <div class="cam-dropdown-wrap" id="camMoreWrap">
+        <button class="btn-cam-pill" onclick="toggleCamDropdown(event)" title="Additional Camera Angles">Views ▾</button>
+        <div class="cam-dropdown">
+          <button class="btn-cam-pill" id="camBtn-front" onclick="setCamPreset('front')">FRONT</button>
+          <button class="btn-cam-pill" id="camBtn-top" onclick="setCamPreset('top')">TOP</button>
+        </div>
+      </div>
+      <div class="cam-sep"></div>
+      <button class="btn-cam-pill" id="btnAutoRotate" onclick="toggleAutoRotate()" title="Toggle Automatic Slow Rotation">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+      </button>
+      <button class="btn-cam-pill" onclick="setCamPreset('reset')" title="Reset Camera Position">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/></svg>
+      </button>
+    </div>
+
+    <div class="stage-br hide-pres">
+      <a class="btn-explore" href="#sec-specs" onclick="focusSection('sec-specs', null, event)" style="text-decoration:none;">
+        Specifications ↓
+      </a>
+    </div>
+  </div>
+
+  <!-- Presentation Mode Live Telemetry Bar -->
+  <div class="pres-hero-telem">
+    <div class="pres-hero-telem-inner">
+      <span id="presTelemLine">ACTIVE: EV DRIVE &nbsp;|&nbsp; SPEED: 45 km/h &nbsp;|&nbsp; MOTOR: 3,288 rpm · 12.1 kW &nbsp;|&nbsp; BATT: +14.9 kW · 60% SoC</span>
+      <div style="display:flex; gap:6px;">
+        <button class="btn-hdr" onclick="setHybridMode('ev')">EV</button>
+        <button class="btn-hdr" onclick="setHybridMode('hybrid')">Hybrid</button>
+        <button class="btn-hdr" onclick="setHybridMode('engine')">Engine</button>
+        <button class="btn-hdr" onclick="setHybridMode('regen')">Regen</button>
+        <button class="btn-hdr" onclick="setHybridMode('charge')">Charge</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 2. HONDA CITY e:HEV — VEHICLE SPECIFICATIONS ==================== -->
+<section class="band band-silver pres-focus" id="sec-specs">
+  <div class="band-inner">
+    <div class="sec-eyebrow">
+      <div class="sec-eyebrow-left">
+        <span class="eyebrow-tag">02 · Verified Baseline Dataset</span>
+        <h2 class="sec-heading">HONDA CITY e:HEV — VEHICLE SPECIFICATIONS</h2>
+      </div>
+      <div class="info-wrap">
+        <button class="info-btn" onclick="toggleInfo(this)">ⓘ Brochure &amp; Source Audit</button>
+        <div class="info-popover">
+          <strong>Retained Brochure Difference:</strong> Honda's live May 2026 web brochure &amp; Activity 1 list <strong>74 kW (100 PS)</strong> and <strong>27.26 km/L</strong>, whereas the local supplied PDF brochure states <strong>72 kW (98 PS)</strong> and <strong>27.13 km/L</strong>. Top speed (176 km/h) &amp; 0–100 km/h (10.54 s) are from Autocar India.
+        </div>
+      </div>
+    </div>
+
+    <!-- Primary Horizontal Flagship Highlight Strip -->
+    <div class="specs-hero-strip">
+      <div class="spec-hero-cell">
+        <span class="spec-hero-val blue">80 kW</span>
+        <span class="spec-hero-lbl">Traction Motor</span>
+      </div>
+      <div class="spec-hero-cell">
+        <span class="spec-hero-val">253 Nm</span>
+        <span class="spec-hero-lbl">Traction Motor Torque</span>
+      </div>
+      <div class="spec-hero-cell">
+        <span class="spec-hero-val teal">172.8 V</span>
+        <span class="spec-hero-lbl">Hybrid Battery (Li-ion)</span>
+      </div>
+      <div class="spec-hero-cell">
+        <span class="spec-hero-val">93 kW</span>
+        <span class="spec-hero-lbl">Combined System Output</span>
+      </div>
+    </div>
+
+    <!-- Clean Automotive Metric Panels (Remaining Verified Specifications) -->
+    <div class="specs-grid-cards">
+      <div class="metric-card navy">
+        <div class="metric-k"><span>POWERTRAIN</span><span class="pill pill-oem">Honda</span></div>
+        <div class="metric-v" style="font-size:18px;">Strong Hybrid Electric Vehicle (SHEV)</div>
+        <div class="metric-sub">Series–parallel i-MMD e-CVT + wet lock-up clutch</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-k"><span>ENGINE</span><span class="pill pill-warn">74 / 72 kW*</span></div>
+        <div class="metric-v">1.5 L i-VTEC</div>
+        <div class="metric-sub">74 kW / 100 PS (Web) · 72 kW / 98 PS (PDF)*</div>
+      </div>
+      <div class="metric-card teal">
+        <div class="metric-k"><span>GENERATOR</span><span class="pill pill-oem">Honda</span></div>
+        <div class="metric-v">70 kW</div>
+        <div class="metric-sub">95 PS dedicated PM synchronous generator</div>
+      </div>
+      <div class="metric-card teal">
+        <div class="metric-k"><span>FUEL ECONOMY</span><span class="pill pill-warn">27.26 / 27.13*</span></div>
+        <div class="metric-v">27.26 km/L</div>
+        <div class="metric-sub">27.13 km/L PDF* · 40 L tank → 1,090.4 km range</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-k"><span>TOP SPEED</span><span class="pill pill-ext">Autocar India</span></div>
+        <div class="metric-v">176 km/h</div>
+        <div class="metric-sub">0–100 km/h in 10.54 s · 1,280 kg kerb mass</div>
+      </div>
+      <div class="metric-card amber">
+        <div class="metric-k"><span>ENERGY &amp; TYRES</span><span class="pill pill-assump">Ref / Est</span></div>
+        <div class="metric-v" style="font-size:19px;">0.734 kWh* · 185/55 R16</div>
+        <div class="metric-sub">Air-cooled cabin intake · VCU boost up to 570 V ref.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 3. HYBRID POWERTRAIN ARCHITECTURE & MODES ==================== -->
+<section class="band band-white pres-focus" id="sec-arch">
+  <div class="band-inner">
+    <div class="sec-eyebrow">
+      <div class="sec-eyebrow-left">
+        <span class="eyebrow-tag">03 · Series–Parallel i-MMD Architecture</span>
+        <h2 class="sec-heading">HYBRID POWERTRAIN ARCHITECTURE, LIVE MODES &amp; INTERACTIVE CONTROL</h2>
+      </div>
+      <div class="info-wrap">
+        <button class="info-btn" onclick="toggleInfo(this)">ⓘ Architecture &amp; Source Notes</button>
+        <div class="info-popover">
+          Select any operating mode below to animate electrical (blue), mechanical (orange), and regen/charge (green) pathways across the i-MMD powertrain and update the 3D Hero showcase.
+        </div>
+      </div>
+    </div>
+
+    <!-- 5 Operating Modes -->
+    <div class="mode-selector-grid">
+      <button class="mode-card-btn active" id="modeBtn-ev" onclick="setHybridMode('ev')">
+        <span class="mode-ico">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </span>
+        <div>
+          <div class="mode-lbl-title">1. EV Drive</div>
+          <div class="mode-lbl-path">Batt → PCU → Motor</div>
+        </div>
+      </button>
+
+      <button class="mode-card-btn m-hybrid" id="modeBtn-hybrid" onclick="setHybridMode('hybrid')">
+        <span class="mode-ico">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4"/></svg>
+        </span>
+        <div>
+          <div class="mode-lbl-title">2. Hybrid Drive (Series)</div>
+          <div class="mode-lbl-path">ICE → Gen → PCU → Motor</div>
+        </div>
+      </button>
+
+      <button class="mode-card-btn m-engine" id="modeBtn-engine" onclick="setHybridMode('engine')">
+        <span class="mode-ico">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </span>
+        <div>
+          <div class="mode-lbl-title">3. Engine Drive (Lock-Up)</div>
+          <div class="mode-lbl-path">ICE → Clutch → Wheels</div>
+        </div>
+      </button>
+
+      <button class="mode-card-btn m-regen" id="modeBtn-regen" onclick="setHybridMode('regen')">
+        <span class="mode-ico">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        </span>
+        <div>
+          <div class="mode-lbl-title">4. Regenerative Braking</div>
+          <div class="mode-lbl-path">Wheels → Motor → Batt</div>
+        </div>
+      </button>
+
+      <button class="mode-card-btn m-charge" id="modeBtn-charge" onclick="setHybridMode('charge')">
+        <span class="mode-ico">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="7" width="18" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><polyline points="11 9 9 12 13 12 11 15"/></svg>
+        </span>
+        <div>
+          <div class="mode-lbl-title">5. Engine Battery Charging</div>
+          <div class="mode-lbl-path">ICE → Gen → PCU → Batt</div>
+        </div>
+      </button>
+    </div>
+
+    <!-- Explanatory Mode Update -->
+    <div class="mode-oneline" id="modeNarrativeWrap">
+      <span id="modeNarrative"><strong>Mode 1 — EV Drive:</strong> Battery supplies electrical power via VCU boost converter &amp; traction inverter to the 80 kW motor. Petrol ICE is OFF and lock-up clutch is open.</span>
+      <span style="font-family:var(--mono); font-size:10.5px; color:var(--muted); white-space:nowrap;">
+        <span style="color:var(--eblue);">●</span> Electrical &nbsp;
+        <span style="color:var(--mech);">●</span> Mechanical &nbsp;
+        <span style="color:var(--teal);">●</span> Regen / Charging
+      </span>
+    </div>
+
+    <!-- Preserved SVG Powertrain Architecture Diagram -->
+    <div class="svg-stage">
+      <svg class="pt-svg" viewBox="0 0 1080 330" aria-label="Honda City e:HEV Architecture Diagram">
+        <defs>
+          <marker id="arrBlue" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><polygon points="0 0, 7 3.5, 0 7" fill="#1689D4"/></marker>
+          <marker id="arrOrange" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><polygon points="0 0, 7 3.5, 0 7" fill="#E06D1B"/></marker>
+          <marker id="arrGreen" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><polygon points="0 0, 7 3.5, 0 7" fill="#16A085"/></marker>
+        </defs>
+
+        <rect x="12" y="10" width="540" height="310" fill="#F2F4F5" stroke="#DCE2E8" rx="4"/>
+        <text x="24" y="28" font-size="10" font-weight="700" fill="#5C6B7A" font-family="monospace">FRONT TRANSAXLE &amp; ICE COMPARTMENT</text>
+        <rect x="565" y="10" width="503" height="310" fill="#F2F4F5" stroke="#DCE2E8" rx="4"/>
+        <text x="578" y="28" font-size="10" font-weight="700" fill="#5C6B7A" font-family="monospace">PCU POWER ELECTRONICS &amp; REAR 172.8 V ReESS</text>
+
+        <!-- FLOW PATHS -->
+        <path id="path-ice-gen" class="flow-path" d="M 175 88 L 245 88"/>
+        <path id="path-ice-clutch" class="flow-path" d="M 105 130 L 105 192 L 245 192"/>
+        <path id="path-clutch-wheels" class="flow-path" d="M 380 192 L 435 192"/>
+        <path id="path-gen-pcu" class="flow-path" d="M 405 88 L 605 88"/>
+        <path id="path-batt-boost" class="flow-path" d="M 885 110 L 820 110"/>
+        <path id="path-boost-inv" class="flow-path" d="M 740 140 L 740 175"/>
+        <path id="path-inv-motor" class="flow-path" d="M 605 268 L 560 268 L 560 292 L 380 292"/>
+        <path id="path-motor-wheels" class="flow-path" d="M 380 256 L 432 256"/>
+        <path id="path-regen-wheels" class="flow-path" d="M 432 270 L 380 270"/>
+        <path id="path-regen-inv" class="flow-path" d="M 380 296 L 560 296 L 560 245 L 605 245"/>
+        <path id="path-regen-boost" class="flow-path" d="M 760 175 L 760 140"/>
+        <path id="path-regen-batt" class="flow-path" d="M 820 92 L 885 92"/>
+        <path id="path-gen-batt" class="flow-path" d="M 760 88 L 885 88"/>
+
+        <!-- COMPONENTS -->
+        <g id="node-ice" class="pt-node">
+          <rect x="30" y="48" width="145" height="82" rx="4"/>
+          <text x="102" y="72" font-size="11.5" font-weight="700" text-anchor="middle" fill="#101D2B">1.5 L Petrol ICE</text>
+          <text x="102" y="90" font-size="10" text-anchor="middle" fill="#5C6B7A" font-family="monospace">Atkinson i-VTEC</text>
+          <text x="102" y="108" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1689D4" font-family="monospace">72 / 74 kW</text>
+          <text id="status-ice" x="102" y="122" font-size="9" text-anchor="middle" fill="#5C6B7A" font-family="monospace">STATE: OFF</text>
+        </g>
+
+        <g id="node-gen" class="pt-node">
+          <rect x="245" y="48" width="160" height="82" rx="4"/>
+          <text x="325" y="72" font-size="11.5" font-weight="700" text-anchor="middle" fill="#101D2B">Motor-Generator</text>
+          <text x="325" y="90" font-size="10" text-anchor="middle" fill="#5C6B7A" font-family="monospace">PM Synchronous</text>
+          <text x="325" y="108" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1689D4" font-family="monospace">70 kW Max</text>
+          <text id="status-gen" x="325" y="122" font-size="9" text-anchor="middle" fill="#5C6B7A" font-family="monospace">IDLE</text>
+        </g>
+
+        <g id="node-clutch" class="pt-node">
+          <rect x="245" y="160" width="135" height="62" rx="4"/>
+          <text x="312" y="182" font-size="11" font-weight="700" text-anchor="middle" fill="#101D2B">Lock-Up Clutch</text>
+          <text x="312" y="198" font-size="9.5" text-anchor="middle" fill="#5C6B7A" font-family="monospace">Wet Multi-Plate</text>
+          <text id="status-clutch" x="312" y="213" font-size="9.5" font-weight="700" text-anchor="middle" fill="#5C6B7A" font-family="monospace">OPEN</text>
+        </g>
+
+        <g id="node-motor" class="pt-node">
+          <rect x="245" y="236" width="135" height="70" rx="4"/>
+          <text x="312" y="257" font-size="11.5" font-weight="700" text-anchor="middle" fill="#101D2B">Traction Motor</text>
+          <text x="312" y="273" font-size="9.5" text-anchor="middle" fill="#5C6B7A" font-family="monospace">80 kW / 253 N·m</text>
+          <text id="status-motor" x="312" y="291" font-size="9.5" font-weight="700" text-anchor="middle" fill="#1689D4" font-family="monospace">PROPULSION</text>
+        </g>
+
+        <g id="node-wheels" class="pt-node">
+          <rect x="435" y="170" width="104" height="106" rx="4"/>
+          <text x="487" y="198" font-size="11.5" font-weight="700" text-anchor="middle" fill="#101D2B">Wheels &amp;</text>
+          <text x="487" y="214" font-size="11.5" font-weight="700" text-anchor="middle" fill="#101D2B">Road Load</text>
+          <text x="487" y="234" font-size="9.5" text-anchor="middle" fill="#5C6B7A" font-family="monospace">G = 8.400*</text>
+          <text id="status-wheels" x="487" y="252" font-size="10" font-weight="700" text-anchor="middle" fill="#16A085" font-family="monospace">45.0 km/h</text>
+          <text id="status-regen-lbl" x="487" y="267" font-size="8.5" text-anchor="middle" fill="#5C6B7A" font-family="monospace">EV PROPULSION</text>
+        </g>
+
+        <rect x="588" y="45" width="265" height="260" fill="#FFFFFF" stroke="#1689D4" stroke-width="1.3" stroke-dasharray="5 3" rx="4"/>
+        <text x="720" y="62" font-size="10" font-weight="700" text-anchor="middle" fill="#1689D4" font-family="monospace">POWER CONTROL UNIT (FIT GEN3S REF)</text>
+
+        <g id="node-boost" class="pt-node">
+          <rect x="605" y="72" width="215" height="68" rx="4"/>
+          <text x="712" y="94" font-size="11.5" font-weight="700" text-anchor="middle" fill="#101D2B">VCU Boost Converter</text>
+          <text x="712" y="111" font-size="9.5" text-anchor="middle" fill="#5C6B7A" font-family="monospace">172.8 V ↔ up to 570 V max</text>
+          <text id="status-boost" x="712" y="128" font-size="9.5" font-weight="700" text-anchor="middle" fill="#1689D4" font-family="monospace">V_dc: 233 V</text>
+        </g>
+
+        <g id="node-inv" class="pt-node">
+          <rect x="605" y="175" width="215" height="114" rx="4"/>
+          <text x="712" y="200" font-size="11.5" font-weight="700" text-anchor="middle" fill="#101D2B">3-Phase Traction Inverter</text>
+          <text x="712" y="218" font-size="9.5" text-anchor="middle" fill="#5C6B7A" font-family="monospace">Si RC-IGBT (270 Arms PCU)</text>
+          <text x="712" y="235" font-size="9.5" text-anchor="middle" fill="#5C6B7A" font-family="monospace">Ref: Infineon FS820R08A6P2</text>
+          <text id="status-inv" x="712" y="256" font-size="10" font-weight="700" text-anchor="middle" fill="#1689D4" font-family="monospace">SVPWM · η ≈ 97.4%</text>
+          <text x="712" y="274" font-size="8.5" text-anchor="middle" fill="#5C6B7A" font-family="monospace">+ Gen Inverter (155 Arms)</text>
+        </g>
+
+        <g id="node-batt" class="pt-node">
+          <rect x="885" y="65" width="165" height="118" rx="4"/>
+          <text x="967" y="90" font-size="11.5" font-weight="700" text-anchor="middle" fill="#101D2B">Li-ion Hybrid Pack</text>
+          <text x="967" y="108" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1689D4" font-family="monospace">172.8 V Nom (48S*)</text>
+          <text x="967" y="125" font-size="9.5" text-anchor="middle" fill="#5C6B7A" font-family="monospace">0.734 kWh (0.864*)</text>
+          <text x="967" y="142" font-size="9.5" text-anchor="middle" fill="#5C6B7A" font-family="monospace">Air-Cooled Cabin</text>
+          <text id="status-batt" x="967" y="166" font-size="10.5" font-weight="700" text-anchor="middle" fill="#16A085" font-family="monospace">SoC: 60.0%</text>
+        </g>
+
+        <rect x="885" y="205" width="165" height="98" fill="#FFFFFF" stroke="#DCE2E8" rx="4"/>
+        <text x="897" y="224" font-size="10" font-weight="700" fill="#101D2B" font-family="monospace">ENERGY FLOW KEY</text>
+        <line x1="897" y1="241" x2="928" y2="241" stroke="#1689D4" stroke-width="3.5"/><text x="935" y="245" font-size="10" fill="#101D2B">Electrical Power</text>
+        <line x1="897" y1="262" x2="928" y2="262" stroke="#E06D1B" stroke-width="3.5"/><text x="935" y="266" font-size="10" fill="#101D2B">Mechanical Power</text>
+        <line x1="897" y1="283" x2="928" y2="283" stroke="#16A085" stroke-width="3.5"/><text x="935" y="287" font-size="10" fill="#101D2B">Regen / Charging</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 4. INTERACTIVE POWERTRAIN CONTROL BENCH ==================== -->
+<section class="band band-silver pres-focus" id="sec-bench">
+  <div class="band-inner">
+    <div class="sec-eyebrow">
+      <div class="sec-eyebrow-left">
+        <span class="eyebrow-tag">04 · Live Physics Simulation</span>
+        <h2 class="sec-heading">INTERACTIVE POWERTRAIN CONTROL BENCH (ILLUSTRATIVE WORKBOOK PHYSICS)</h2>
+      </div>
+      <span class="pill pill-assump">SIMPLIFIED CONTROLLER HEURISTIC · NOT OEM HONDA ECU</span>
+    </div>
+
+    <div class="bench-card">
+      <div class="ctrl-grid">
+        <div class="ctrl-box">
+          <label>Vehicle Speed <span id="lblSpeed">45 km/h</span></label>
+          <input type="range" id="ctrlSpeed" min="0" max="176" step="1" value="45" oninput="updateLiveTwin()">
+        </div>
+        <div class="ctrl-box">
+          <label>Motor Torque Request <span id="lblTorque">35 N·m</span></label>
+          <input type="range" id="ctrlTorque" min="0" max="253" step="1" value="35" oninput="updateLiveTwin()">
+        </div>
+        <div class="ctrl-box">
+          <label>Regenerative Brake Req. <span id="lblRegen">0 %</span></label>
+          <input type="range" id="ctrlRegen" min="0" max="100" step="5" value="0" oninput="updateLiveTwin()">
+        </div>
+        <div class="ctrl-box">
+          <label>Battery SoC <span id="lblSocCtrl">60 %</span></label>
+          <input type="range" id="ctrlSoc" min="20" max="85" step="1" value="60" oninput="updateLiveTwin()">
+        </div>
+        <div class="ctrl-box">
+          <label>Auxiliary Load <span id="lblAux">500 W</span></label>
+          <input type="range" id="ctrlAux" min="200" max="1200" step="50" value="500" oninput="updateLiveTwin()">
+        </div>
+      </div>
+
+      <div class="grid-5" style="margin-top:16px;">
+        <div class="metric-card">
+          <div class="metric-k">ROAD-LOAD FORCE</div>
+          <div class="metric-v" id="liveFtrac">231.0 N</div>
+          <div class="metric-sub">Aero (Cd 0.31) + Rolling (1,430 kg)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-k">MOTOR SPEED &amp; SHAFT POWER</div>
+          <div class="metric-v" id="liveMotorOut" style="font-size:19px;">3,288 rpm · 12.1 kW</div>
+          <div class="metric-sub">G = 8.400* (Fit shared ref.)</div>
+        </div>
+        <div class="metric-card teal">
+          <div class="metric-k">BATTERY POWER &amp; CURRENT</div>
+          <div class="metric-v" id="liveBattElec" style="font-size:19px;">+14.9 kW · +86.1 A</div>
+          <div class="metric-sub" id="liveSocTrend">SoC rate: −28.7 %/min (1P basis)</div>
+        </div>
+        <div class="metric-card amber">
+          <div class="metric-k">BOOST DC-LINK VOLTAGE</div>
+          <div class="metric-v" id="liveDcVolt">233 V</div>
+          <div class="metric-sub">570 V max VCU ceiling (3.30×)</div>
+        </div>
+        <div class="metric-card navy">
+          <div class="metric-k">DRIVETRAIN EFFICIENCY</div>
+          <div class="metric-v" id="liveChainEff">83.9 %</div>
+          <div class="metric-sub">η_T (0.95) · η_M (0.92) · η_PC (0.96)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 5. HONDA CITY e:HEV vs PETROL — ENGINEERING COMPARISON ==================== -->
+<section class="band band-white pres-focus" id="sec-compare">
+  <div class="band-inner">
+    <div class="sec-eyebrow">
+      <div class="sec-eyebrow-left">
+        <span class="eyebrow-tag">05 · Activity 1b Quantitative Benchmark</span>
+        <h2 class="sec-heading">HONDA CITY e:HEV vs PETROL — ENGINEERING COMPARISON</h2>
+        <p class="sec-lead">How strong-hybrid electrification improves fuel economy, running cost, and acceleration against the petrol CVT</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="cmp-variant-card ehev">
+        <h3>
+          <span>Honda City e:HEV (Strong Hybrid)</span>
+          <span class="pill pill-pass">ZX e-CVT R</span>
+        </h3>
+        <ul class="cmp-list">
+          <li>Series–parallel i-MMD strong hybrid architecture (no plug-in port)</li>
+          <li>1.5 L Atkinson-cycle i-VTEC engine (74 kW web / 72 kW PDF*)</li>
+          <li>80 kW / 253 Nm traction motor + 70 kW dedicated generator</li>
+          <li>172.8 V Li-ion hybrid battery · 93 kW combined output</li>
+          <li>3-level regenerative braking paddles + wet lock-up clutch</li>
+        </ul>
+      </div>
+
+      <div class="cmp-variant-card">
+        <h3>
+          <span>Honda City Petrol (ICE CVT)</span>
+          <span class="pill pill-ext">ZX Petrol CVT</span>
+        </h3>
+        <ul class="cmp-list">
+          <li>Conventional non-hybrid petrol powertrain</li>
+          <li>1.5 L i-VTEC petrol engine paired with mechanical CVT</li>
+          <li>No electric traction motor or generator propulsion</li>
+          <li>No high-voltage hybrid propulsion battery system</li>
+          <li>Friction braking only; direct mechanical engine drive</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Visual Comparison Bars & Highlighted Metrics -->
+    <div class="cmp-bars-card">
+      <div class="cmp-metric-row">
+        <div class="cmp-m-label">Fuel Economy</div>
+        <div class="bar-pair">
+          <div class="bar-line">
+            <span class="bar-tag">e:HEV</span>
+            <div class="bar-bg"><div class="bar-val teal" style="width:100%;"></div></div>
+            <span class="bar-num" style="color:var(--teal);">27.26 km/L</span>
+          </div>
+          <div class="bar-line">
+            <span class="bar-tag">Petrol CVT</span>
+            <div class="bar-bg"><div class="bar-val slate" style="width:67.5%;"></div></div>
+            <span class="bar-num">18.40 km/L</span>
+          </div>
+        </div>
+        <div class="cmp-m-delta">+48.2% higher economy</div>
+      </div>
+
+      <div class="cmp-metric-row">
+        <div class="cmp-m-label">Fuel Running Cost</div>
+        <div class="bar-pair">
+          <div class="bar-line">
+            <span class="bar-tag">e:HEV</span>
+            <div class="bar-bg"><div class="bar-val blue" style="width:67.5%;"></div></div>
+            <span class="bar-num" style="color:var(--eblue);">₹3.97/km</span>
+          </div>
+          <div class="bar-line">
+            <span class="bar-tag">Petrol CVT</span>
+            <div class="bar-bg"><div class="bar-val slate" style="width:100%;"></div></div>
+            <span class="bar-num">₹5.88/km</span>
+          </div>
+        </div>
+        <div class="cmp-m-delta" style="color:var(--eblue);">−32.5% lower running cost</div>
+      </div>
+
+      <div class="cmp-metric-row">
+        <div class="cmp-m-label">0–100 km/h Time</div>
+        <div class="bar-pair">
+          <div class="bar-line">
+            <span class="bar-tag">e:HEV</span>
+            <div class="bar-bg"><div class="bar-val blue" style="width:89.0%;"></div></div>
+            <span class="bar-num" style="color:var(--eblue);">10.54 s</span>
+          </div>
+          <div class="bar-line">
+            <span class="bar-tag">Petrol CVT</span>
+            <div class="bar-bg"><div class="bar-val slate" style="width:100%;"></div></div>
+            <span class="bar-num">11.84 s</span>
+          </div>
+        </div>
+        <div class="cmp-m-delta" style="color:var(--eblue);">1.30 s faster launch</div>
+      </div>
+
+      <div class="cmp-metric-row">
+        <div class="cmp-m-label">Kerb Weight</div>
+        <div class="bar-pair">
+          <div class="bar-line">
+            <span class="bar-tag">e:HEV</span>
+            <div class="bar-bg"><div class="bar-val amber" style="width:100%;"></div></div>
+            <span class="bar-num" style="color:var(--amber);">1,280 kg</span>
+          </div>
+          <div class="bar-line">
+            <span class="bar-tag">Petrol CVT</span>
+            <div class="bar-bg"><div class="bar-val slate" style="width:90.1%;"></div></div>
+            <span class="bar-num">1,153 kg</span>
+          </div>
+        </div>
+        <div class="cmp-m-delta amber">+127 kg hybrid mass trade-off</div>
+      </div>
+
+      <div class="source-note">
+        <span><strong>Source Qualifications:</strong> Official Honda specs &amp; Activity 1b calculations (27.26 km/L ARAI vs 18.40 km/L; ₹3.97/km vs ₹5.88/km); 0–100 km/h times per Autocar India; *May 2026 web (27.26 km/L, 74 kW) vs PDF (27.13 km/L, 72 kW) retained.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+// ============================================================================
+// VERIFIED PROJECT CONSTANTS (Act 1, Act 2 & Act 3 Workbooks)
+// ============================================================================
+const PARAMS = {
+  m_test: 1430.0, g: 9.81, rho: 1.2, Cd: 0.31, A: 2.15, mu: 0.012,
+  r_w: 0.30495, G: 2.454 * 3.423, eta_T: 0.95, eta_M: 0.92, eta_PC: 0.96, regen_R: 0.30,
+  V_pack_nom: 172.8, V_dc_max: 570.0
+};
+
+// ============================================================================
+// TOOLTIPS, NAVIGATION, PRESENTATION MODE & 5-SECTION GUIDED DEMO
+// ============================================================================
+function toggleInfo(btn) {
+  const wrap = btn.closest('.info-wrap');
+  const wasOpen = wrap.classList.contains('open');
+  document.querySelectorAll('.info-wrap.open').forEach(w => w.classList.remove('open'));
+  if (!wasOpen) wrap.classList.add('open');
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('.info-wrap')) document.querySelectorAll('.info-wrap.open').forEach(w => w.classList.remove('open'));
+  if (!e.target.closest('.cam-dropdown-wrap')) document.getElementById('camMoreWrap').classList.remove('open');
+});
+
+const SECTIONS = ['sec-overview','sec-specs','sec-arch','sec-bench','sec-compare'];
+let presMode = false, currentPresIdx = 0;
+
+function focusSection(secId, tabEl, ev) {
+  if (ev && presMode) ev.preventDefault();
+  document.querySelectorAll('.nav-link').forEach(b => b.classList.remove('active'));
+  if (tabEl) tabEl.classList.add('active');
+  else {
+    const m = document.querySelector(`.nav-link[data-sec="${secId}"]`);
+    if (m) m.classList.add('active');
+  }
+  if (presMode) {
+    document.querySelectorAll('.band').forEach(s => s.classList.remove('pres-focus'));
+    document.getElementById(secId).classList.add('pres-focus');
+    currentPresIdx = SECTIONS.indexOf(secId);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  } else {
+    if (secId === 'sec-overview') window.scrollTo({ top: 0, behavior: 'smooth' });
+    else document.getElementById(secId).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  setTimeout(resizeVeh3D, 60);
+}
+
+function togglePresentationMode() {
+  presMode = !presMode;
+  document.body.classList.toggle('pres-mode', presMode);
+  document.getElementById('btnPresMode').classList.toggle('active', presMode);
+  if (presMode) focusSection(SECTIONS[currentPresIdx]);
+  else {
+    document.querySelectorAll('.band').forEach(s => s.classList.add('pres-focus'));
+    setTimeout(resizeVeh3D, 60);
+  }
+}
+function presStep(delta) {
+  currentPresIdx = (currentPresIdx + delta + SECTIONS.length) % SECTIONS.length;
+  focusSection(SECTIONS[currentPresIdx]);
+}
+
+const DEMO_STEPS = [
+  { sec: 'sec-overview', mode: null, title: '1. Honda City 3D Showcase', desc: 'Interactive studio presentation of Honda City (2017 GLB exterior reference) with camera presets and inspection markers.' },
+  { sec: 'sec-specs',    mode: null, title: '2. Honda City e:HEV Specifications', desc: 'Verified baseline: 80 kW / 253 Nm traction motor, 70 kW generator, 172.8 V Li-ion pack, 93 kW system output, and 27.26 km/L.' },
+  { sec: 'sec-arch',     mode: 'ev', title: '3. Mode 1 — EV Drive', desc: 'Battery powers the 80 kW traction motor through VCU boost and inverter; 1.5 L Atkinson ICE remains OFF.' },
+  { sec: 'sec-arch',     mode: 'hybrid', title: '4. Mode 2 — Hybrid Drive (Series)', desc: 'ICE spins the 70 kW generator, sending electrical power through the PCU to the traction motor with battery assist.' },
+  { sec: 'sec-arch',     mode: 'engine', title: '5. Mode 3 — Engine Drive (Lock-Up)', desc: 'Wet lock-up clutch closes at cruise speed, coupling the petrol engine mechanically toward the front wheels.' },
+  { sec: 'sec-arch',     mode: 'regen', title: '6. Mode 4 — Regenerative Braking', desc: 'Vehicle kinetic energy drives the motor as a generator, recovering green energy back into the 172.8 V battery.' },
+  { sec: 'sec-arch',     mode: 'charge', title: '7. Mode 5 — Engine Battery Charging', desc: 'ICE drives the generator through the PCU to recharge the hybrid battery under standstill or low SoC.' },
+  { sec: 'sec-bench',    mode: null, title: '8. Interactive Powertrain Control Bench', desc: 'Adjust speed, torque, regen brake, SoC, and auxiliary load to inspect live road-load, DC-link boost, and battery current.' },
+  { sec: 'sec-compare',  mode: null, title: '9. e:HEV vs Petrol Engineering Comparison', desc: 'Strong-hybrid gains +48.2% fuel economy (27.26 vs 18.40 km/L) and cuts fuel cost by 32.5% despite +127 kg hybrid mass.' }
+];
+let demoIdx = -1, demoTimer = null;
+
+function startGuidedDemo() { demoIdx = 0; document.getElementById('demoBanner').classList.add('visible'); applyDemoStep(); }
+function stopGuidedDemo() {
+  demoIdx = -1; document.getElementById('demoBanner').classList.remove('visible');
+  if (demoTimer) { clearInterval(demoTimer); demoTimer = null; }
+  document.getElementById('btnDemoAuto').textContent = 'Auto: OFF';
+}
+function advanceDemo(d) { demoIdx = demoIdx < 0 ? 0 : (demoIdx + d + DEMO_STEPS.length) % DEMO_STEPS.length; applyDemoStep(); }
+function toggleDemoAuto() {
+  if (demoTimer) { clearInterval(demoTimer); demoTimer = null; document.getElementById('btnDemoAuto').textContent = 'Auto: OFF'; }
+  else { document.getElementById('btnDemoAuto').textContent = 'Auto: ON (6s)'; demoTimer = setInterval(() => advanceDemo(1), 6000); }
+}
+function applyDemoStep() {
+  const st = DEMO_STEPS[demoIdx];
+  document.getElementById('demoStepBadge').textContent = `STEP ${demoIdx + 1} / ${DEMO_STEPS.length}`;
+  document.getElementById('demoStepTitle').textContent = st.title;
+  document.getElementById('demoStepDesc').textContent = st.desc;
+  focusSection(st.sec);
+  if (st.mode) setHybridMode(st.mode);
+}
+
+// Highlight active nav link on scroll when not in Presentation Mode
+window.addEventListener('scroll', () => {
+  if (presMode) return;
+  const y = window.scrollY + 140;
+  let cur = SECTIONS[0];
+  for (const id of SECTIONS) {
+    const el = document.getElementById(id);
+    if (el && el.offsetTop <= y) cur = id;
+  }
+  document.querySelectorAll('.nav-link').forEach(a => a.classList.toggle('active', a.dataset.sec === cur));
+}, { passive: true });
+
+// ============================================================================
+// 3D HONDA CITY STUDIO ENGINE (OFFLINE WebGL2 glTF/GLB RENDERER)
+// ============================================================================
+const VEH_MARKERS = [
+  { id: 'engine',  num: 1, label: 'Engine',         title: '1.5 L Atkinson i-VTEC Engine',          pos: [0.0, 0.86, 1.72],  role: 'Drives 70 kW generator in Series Hybrid or locks front axle directly at cruise.',        param: '74 kW (Web) / 72 kW (PDF)',               act: 'Activity 1', sec: 'sec-arch',  badge: 'ILLUSTRATIVE EXTERIOR PLACEMENT' },
+  { id: 'pcu',     num: 2, label: 'PCU',            title: 'Power Control Unit (Boost & Inverter)', pos: [-0.52, 1.14, 0.98],role: 'Steps 172.8 V pack up to 570 V max DC-link and runs 3-phase SVPWM motor drive.',     param: '≤ 570 V Boost · 98.58% Peak η',           act: 'Activity 3', sec: 'sec-arch',  badge: 'ILLUSTRATIVE EXTERIOR PLACEMENT' },
+  { id: 'motor',   num: 3, label: 'Traction Motor', title: '80 kW IPMSM / e-CVT Transaxle',        pos: [0.42, 0.66, 1.18], role: 'Delivers EV/hybrid propulsion and captures kinetic energy during braking.',            param: '80 kW / 253 Nm (G = 8.400*)',             act: 'Activity 3', sec: 'sec-bench', badge: 'ILLUSTRATIVE EXTERIOR PLACEMENT' },
+  { id: 'battery', num: 4, label: 'Hybrid Battery', title: '172.8 V Li-ion Hybrid Battery',         pos: [0.0, 0.96, -1.38], role: 'Cabin air-cooled energy buffer for EV launch, assist, and regenerative capture.',     param: '172.8 V · 0.734 kWh (0.864 kWh 48S1P*)',  act: 'Activity 2', sec: 'sec-specs', badge: 'ILLUSTRATIVE EXTERIOR PLACEMENT' },
+  { id: 'wheels',  num: 5, label: 'Axle / Regen',   title: 'Front Axle & Regenerative Braking',     pos: [0.80, 0.30, 1.36], role: 'Transmits road traction force and returns braking energy to motor-generator.',        param: '185/55 R16 (r = 0.305 m) · 71.9 Wh MIDC', act: 'Activity 1', sec: 'sec-bench', badge: 'EXTERIOR WHEEL GEOMETRY' }
+];
+
+const MODE_3D_BADGES = {
+  ev:     { label: 'EV DRIVE',            cls: 'mode-ev',     col: '#1689D4', txt: '<strong>Mode 1 — EV Drive:</strong> Battery supplies electrical power via VCU boost converter &amp; traction inverter to the 80 kW motor. Petrol ICE is OFF and lock-up clutch is open.' },
+  hybrid: { label: 'HYBRID DRIVE',        cls: 'mode-hybrid', col: '#E5A12B', txt: '<strong>Mode 2 — Hybrid Drive (Series):</strong> 1.5 L ICE drives the 70 kW generator; generated electricity flows through the PCU to the traction motor while the 172.8 V battery assists or absorbs buffer power.' },
+  engine: { label: 'ENGINE DRIVE',        cls: 'mode-engine', col: '#E06D1B', txt: '<strong>Mode 3 — Engine Drive (Lock-Up):</strong> Wet multi-plate lock-up clutch closes, coupling the 1.5 L petrol engine mechanically toward the front wheels at steady highway cruise.' },
+  regen:  { label: 'REGENERATIVE BRAKING',cls: 'mode-regen',  col: '#16A085', txt: '<strong>Mode 4 — Regenerative Braking:</strong> Vehicle kinetic energy drives the traction motor as a generator; green recovered energy returns through the inverter &amp; VCU into the 172.8 V battery.' },
+  charge: { label: 'ENGINE CHARGING',     cls: 'mode-charge', col: '#16A085', txt: '<strong>Mode 5 — Engine Battery Charging:</strong> 1.5 L ICE drives the 70 kW generator, sending electrical energy through the PCU to recharge the 172.8 V battery.' }
+};
+
+// Closer framing so Honda City dominates the studio viewport cleanly above capsule
+const CAM_PRESETS = {
+  front34: { yaw: 0.62,  pitch: 0.19, dist: 4.72, target: [0.0, 0.50, 0.0] },
+  front:   { yaw: 0.00,  pitch: 0.13, dist: 4.20, target: [0.0, 0.54, 0.0] },
+  side:    { yaw: 1.571, pitch: 0.10, dist: 4.85, target: [0.0, 0.54, 0.0] },
+  rear34:  { yaw: 2.50,  pitch: 0.20, dist: 4.75, target: [0.0, 0.50, 0.0] },
+  top:     { yaw: 0.00,  pitch: 1.44, dist: 5.35, target: [0.0, 0.50, 0.0] },
+  reset:   { yaw: 0.62,  pitch: 0.19, dist: 4.72, target: [0.0, 0.50, 0.0] }
+};
+
+const veh3d = {
+  gl: null, progCar: null, progFloor: null, floorVao: null, floorCount: 0,
+  opaqueMeshes: [], blendMeshes: [], textures: [], whiteTex: null, loaded: false,
+  cam: { yaw: 0.62, pitch: 0.19, dist: 4.72, target: [0, 0.50, 0] },
+  goal: { yaw: 0.62, pitch: 0.19, dist: 4.72, target: [0, 0.50, 0] },
+  autoRotate: false, showMarkers: false, selectedMarkerId: null,
+  vpMat: new Float32Array(16), width: 1200, height: 640, dpr: 1, lastTs: 0, phase: 0
+};
+
+function m4Ident() { return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]); }
+function m4Mul(a, b) {
+  const o = new Float32Array(16);
+  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++)
+    o[c*4+r] = a[r]*b[c*4] + a[4+r]*b[c*4+1] + a[8+r]*b[c*4+2] + a[12+r]*b[c*4+3];
+  return o;
+}
+function m4Perspective(fov, asp, n, f) {
+  const k = 1 / Math.tan(fov / 2), nf = 1 / (n - f);
+  return new Float32Array([k/asp,0,0,0, 0,k,0,0, 0,0,(f+n)*nf,-1, 0,0,2*f*n*nf,0]);
+}
+function m4LookAt(e, c, u) {
+  let zx=e[0]-c[0], zy=e[1]-c[1], zz=e[2]-c[2], zl=Math.hypot(zx,zy,zz)||1; zx/=zl; zy/=zl; zz/=zl;
+  let xx=u[1]*zz-u[2]*zy, xy=u[2]*zx-u[0]*zz, xz=u[0]*zy-u[1]*zx, xl=Math.hypot(xx,xy,xz)||1; xx/=xl; xy/=xl; xz/=xl;
+  let yx=zy*xz-zz*xy, yy=zz*xx-zx*xz, yz=zx*xy-zy*xx;
+  return new Float32Array([xx,yx,zx,0, xy,yy,zy,0, xz,yz,zz,0, -(xx*e[0]+xy*e[1]+xz*e[2]), -(yx*e[0]+yy*e[1]+yz*e[2]), -(zx*e[0]+zy*e[1]+zz*e[2]), 1]);
+}
+function m4TRS(t, r, s) {
+  const [x,y,z,w] = r||[0,0,0,1], [sx,sy,sz] = s||[1,1,1];
+  const x2=x+x,y2=y+y,z2=z+z, xx=x*x2,xy=x*y2,xz=x*z2, yy=y*y2,yz=y*z2,zz=z*z2, wx=w*x2,wy=w*y2,wz=w*z2;
+  return new Float32Array([(1-(yy+zz))*sx,(xy+wz)*sx,(xz-wy)*sx,0, (xy-wz)*sy,(1-(xx+zz))*sy,(yz+wx)*sy,0, (xz+wy)*sz,(yz-wx)*sz,(1-(xx+yy))*sz,0, t?t[0]:0,t?t[1]:0,t?t[2]:0,1]);
+}
+function m4TransScale(tx, ty, tz, s) { return new Float32Array([s,0,0,0, 0,s,0,0, 0,0,s,0, tx,ty,tz,1]); }
+function ptMulM4(m, p) { return [m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12], m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13], m[2]*p[0]+m[6]*p[1]+m[10]*p[2]+m[14]]; }
+function hexToRgb01(hex) { const n = parseInt(hex.replace('#',''), 16); return [(n>>16&255)/255, (n>>8&255)/255, (n&255)/255]; }
+
+function compileShader(gl, type, src) {
+  const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+  return s;
+}
+function linkProgram(gl, vs, fs) {
+  const p = gl.createProgram();
+  gl.attachShader(p, compileShader(gl, gl.VERTEX_SHADER, vs));
+  gl.attachShader(p, compileShader(gl, gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  return p;
+}
+
+function initWebGLStudio() {
+  const cv = document.getElementById('veh3dCanvas');
+  const gl = cv.getContext('webgl2', { antialias: true, alpha: true, powerPreference: 'high-performance' });
+  if (!gl) { document.getElementById('veh3dLoadMsg').textContent = 'WebGL2 unavailable.'; return; }
+  veh3d.gl = gl;
+
+  const vsCar = `#version 300 es
+  precision highp float;
+  layout(location=0) in vec3 aPos;
+  layout(location=1) in vec3 aNorm;
+  layout(location=2) in vec2 aUv;
+  uniform mat4 uVP;
+  uniform mat4 uModel;
+  out vec3 vWorldPos;
+  out vec3 vNormal;
+  out vec2 vUv;
+  void main() {
+    vec4 wp = uModel * vec4(aPos, 1.0);
+    vWorldPos = wp.xyz;
+    vNormal = normalize(mat3(uModel) * aNorm);
+    vUv = aUv;
+    gl_Position = uVP * wp;
+  }`;
+
+  const fsCar = `#version 300 es
+  precision highp float;
+  in vec3 vWorldPos;
+  in vec3 vNormal;
+  in vec2 vUv;
+  uniform vec3 uCamPos;
+  uniform vec4 uBaseColor;
+  uniform float uMetallic;
+  uniform float uRoughness;
+  uniform float uHasTex;
+  uniform sampler2D uTex;
+  out vec4 fragColor;
+
+  vec3 studioEnv(vec3 R, float rough) {
+    float y = clamp(R.y, -1.0, 1.0);
+    vec3 sky = mix(vec3(0.76, 0.81, 0.87), vec3(0.97, 0.98, 0.99), smoothstep(0.0, 0.72, max(y, 0.0)));
+    vec3 flr = mix(vec3(0.28, 0.33, 0.39), vec3(0.56, 0.62, 0.70), smoothstep(-0.6, 0.0, y));
+    vec3 env = y >= 0.0 ? sky : flr;
+    float strip = smoothstep(0.86 - rough * 0.42, 0.98, R.y) * smoothstep(0.55, 0.0, abs(R.x));
+    env += vec3(0.88, 0.92, 0.98) * strip * (1.15 - rough * 0.7);
+    float sideP = smoothstep(0.55, 0.92, abs(R.x)) * smoothstep(0.35, 0.0, abs(R.y - 0.22));
+    env += vec3(0.48, 0.55, 0.65) * sideP * (1.0 - rough * 0.65);
+    return env;
+  }
+  vec3 aces(vec3 x) { return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); }
+
+  void main() {
+    vec3 N = normalize(vNormal);
+    if (!gl_FrontFacing) N = -N;
+    vec3 V = normalize(uCamPos - vWorldPos);
+    vec4 tex = uHasTex > 0.5 ? texture(uTex, vUv) : vec4(1.0);
+    vec3 albedo = uBaseColor.rgb * pow(tex.rgb, vec3(2.2));
+    float alpha = uBaseColor.a * tex.a;
+    if (alpha < 0.02) discard;
+
+    float rough = clamp(uRoughness, 0.06, 0.96);
+    float metal = clamp(uMetallic, 0.0, 1.0);
+    vec3 F0 = mix(vec3(0.045), albedo, metal);
+    float NdotV = max(dot(N, V), 0.001);
+    vec3 F = F0 + (1.0 - F0) * pow(1.0 - NdotV, 5.0);
+    vec3 R = reflect(-V, N);
+    vec3 envDiff = studioEnv(N, 0.92);
+    vec3 envSpec = studioEnv(R, rough);
+
+    vec3 L1 = normalize(vec3(0.58, 0.76, 0.52)), L2 = normalize(vec3(-0.70, 0.45, -0.45));
+    vec3 H1 = normalize(L1 + V), H2 = normalize(L2 + V);
+    float shin = mix(220.0, 10.0, rough * rough), nf = (shin + 8.0) / 25.1327;
+    float spec1 = pow(max(dot(N, H1), 0.0), shin) * nf * 0.38;
+    float spec2 = pow(max(dot(N, H2), 0.0), shin * 0.65) * nf * 0.16;
+    float ao = smoothstep(-0.08, 0.65, vWorldPos.y) * 0.40 + 0.60;
+    vec3 kd = (1.0 - F) * (1.0 - metal);
+
+    vec3 color = kd * albedo * (envDiff * 0.74 + vec3(1.12,1.11,1.08) * max(dot(N,L1),0.0) * 0.85 + vec3(0.75,0.84,0.98) * max(dot(N,L2),0.0) * 0.42) * ao;
+    color += (F * envSpec * mix(1.05, 0.35, rough)) + (F * (vec3(1.15)*spec1 + vec3(0.85,0.92,1.0)*spec2));
+    float cc = smoothstep(0.28, 0.02, rough) * 0.28;
+    color += (0.04 + 0.96 * pow(1.0 - NdotV, 5.0)) * envSpec * cc;
+    fragColor = vec4(pow(aces(color * 1.05), vec3(1.0 / 2.2)), alpha);
+  }`;
+
+  const vsFloor = `#version 300 es
+  precision highp float;
+  layout(location=0) in vec3 aPos;
+  uniform mat4 uVP;
+  out vec3 vPos;
+  void main() { vPos = aPos; gl_Position = uVP * vec4(aPos, 1.0); }`;
+
+  const fsFloor = `#version 300 es
+  precision highp float;
+  in vec3 vPos;
+  uniform vec3 uModeCol;
+  uniform float uPhase;
+  out vec4 fragColor;
+  void main() {
+    float r = length(vPos.xz);
+    float fade = smoothstep(5.4, 2.0, r);
+    vec2 sc = vec2(vPos.x / 0.96, vPos.z / 2.18);
+    float bodySh = exp(-dot(sc, sc) * 1.45) * 0.36;
+    float tyreSh = 0.0;
+    vec2 w[4] = vec2[4](vec2(0.74,1.31), vec2(-0.74,1.31), vec2(0.74,-1.38), vec2(-0.74,-1.38));
+    for (int i = 0; i < 4; i++) { vec2 d = (vPos.xz - w[i]) / vec2(0.22, 0.36); tyreSh += exp(-dot(d,d)*2.2)*0.28; }
+    float sh = clamp(bodySh + tyreSh, 0.0, 0.58);
+    float ringDist = abs(r - 2.66);
+    float ringBase = smoothstep(0.022, 0.004, ringDist) * 0.22;
+    float modeGlow = smoothstep(0.055, 0.005, ringDist) * (0.28 + 0.10 * sin(uPhase * 2.5));
+    vec3 col = mix(vec3(0.90, 0.93, 0.95) * (1.0 - sh), uModeCol, modeGlow * 0.85);
+    fragColor = vec4(col, fade * (0.24 + sh + ringBase + modeGlow * 0.35));
+  }`;
+
+  veh3d.progCar = linkProgram(gl, vsCar, fsCar);
+  veh3d.progFloor = linkProgram(gl, vsFloor, fsFloor);
+
+  const wt = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, wt);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255,255,255,255]));
+  veh3d.whiteTex = wt;
+
+  const fVao = gl.createVertexArray();
+  gl.bindVertexArray(fVao);
+  const fBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, fBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-5.6,-0.002,-5.6, 5.6,-0.002,-5.6, 5.6,-0.002,5.6, -5.6,-0.002,-5.6, 5.6,-0.002,5.6, -5.6,-0.002,5.6]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+  gl.bindVertexArray(null);
+  veh3d.floorVao = fVao; veh3d.floorCount = 6;
+
+  resizeVeh3D();
+  bindVeh3DEvents();
+  buildMarkerPins();
+  requestAnimationFrame(renderVeh3DLoop);
+}
+
+function resizeVeh3D() {
+  const stage = document.getElementById('vehDropZone');
+  const cv = document.getElementById('veh3dCanvas');
+  const ov = document.getElementById('veh3dOverlay');
+  if (!stage || !cv || !ov) return;
+  const r = stage.getBoundingClientRect();
+  if (r.width < 10 || r.height < 10) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  veh3d.width = r.width; veh3d.height = r.height; veh3d.dpr = dpr;
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  ov.width = Math.round(r.width * dpr); ov.height = Math.round(r.height * dpr);
+  if (veh3d.gl) veh3d.gl.viewport(0, 0, cv.width, cv.height);
+}
+
+async function parseAndUploadGlb(buf) {
+  const gl = veh3d.gl; if (!gl) return;
+  const dv = new DataView(buf);
+  if (dv.getUint32(0, true) !== 0x46546C67) throw new Error('Invalid GLB');
+  let off = 12, gltf = null, binStart = 0;
+  while (off < buf.byteLength) {
+    const len = dv.getUint32(off, true), typ = dv.getUint32(off + 4, true);
+    if (typ === 0x4E4F534A) gltf = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, off + 8, len)));
+    else if (typ === 0x004E4942) binStart = off + 8;
+    off += 8 + len;
+  }
+  veh3d.textures = [];
+  for (const imgDef of (gltf.images || [])) {
+    if (imgDef.bufferView === undefined) { veh3d.textures.push(veh3d.whiteTex); continue; }
+    const bv = gltf.bufferViews[imgDef.bufferView];
+    const blob = new Blob([new Uint8Array(buf, binStart + (bv.byteOffset || 0), bv.byteLength)], { type: imgDef.mimeType || 'image/jpeg' });
+    let bmp;
+    try { bmp = await createImageBitmap(blob); }
+    catch (_) {
+      const u = URL.createObjectURL(blob);
+      bmp = await new Promise((res, rej) => { const im = new Image(); im.onload = () => { URL.revokeObjectURL(u); res(im); }; im.onerror = rej; im.src = u; });
+    }
+    const tx = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tx);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bmp);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+    veh3d.textures.push(tx);
+  }
+
+  const tc = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
+  const readF = idx => {
+    const a = gltf.accessors[idx], bv = gltf.bufferViews[a.bufferView], n = tc[a.type];
+    const bo = binStart + (bv.byteOffset || 0) + (a.byteOffset || 0), st = bv.byteStride || (n * 4);
+    if (a.componentType === 5126 && st === n * 4) return new Float32Array(buf.slice(bo, bo + a.count * n * 4));
+    const out = new Float32Array(a.count * n);
+    for (let i = 0; i < a.count; i++) for (let k = 0; k < n; k++) out[i*n+k] = dv.getFloat32(bo + i*st + k*4, true);
+    return out;
+  };
+  const readIdx = idx => {
+    const a = gltf.accessors[idx], bv = gltf.bufferViews[a.bufferView], bo = binStart + (bv.byteOffset || 0) + (a.byteOffset || 0);
+    if (a.componentType === 5125) return { arr: new Uint32Array(buf.slice(bo, bo + a.count*4)), glType: gl.UNSIGNED_INT, count: a.count };
+    return { arr: new Uint16Array(buf.slice(bo, bo + a.count*2)), glType: gl.UNSIGNED_SHORT, count: a.count };
+  };
+
+  const nodes = gltf.nodes || [], wmMap = {};
+  const walk = (ni, pm) => {
+    const n = nodes[ni], lm = n.matrix ? new Float32Array(n.matrix) : m4TRS(n.translation, n.rotation, n.scale);
+    const wm = m4Mul(pm, lm); wmMap[ni] = wm;
+    (n.children || []).forEach(c => walk(c, wm));
+  };
+  ((gltf.scenes || [])[gltf.scene || 0] || { nodes: [] }).nodes.forEach(r => walk(r, m4Ident()));
+
+  const gmin = [1e9,1e9,1e9], gmax = [-1e9,-1e9,-1e9], items = [];
+  for (let ni = 0; ni < nodes.length; ni++) {
+    const n = nodes[ni]; if (n.mesh === undefined) continue;
+    if ((n.name || '').toLowerCase().includes('shadow')) continue;
+    const mesh = gltf.meshes[n.mesh];
+    if ((mesh.name || '').toLowerCase().includes('shadow')) continue;
+    const wm = wmMap[ni];
+    for (const p of mesh.primitives) {
+      if (p.attributes.POSITION === undefined) continue;
+      const pa = readF(p.attributes.POSITION);
+      for (let i = 0; i < pa.length; i += 3) {
+        const wp = ptMulM4(wm, [pa[i], pa[i+1], pa[i+2]]);
+        for (let k = 0; k < 3; k++) { if (wp[k] < gmin[k]) gmin[k] = wp[k]; if (wp[k] > gmax[k]) gmax[k] = wp[k]; }
+      }
+      items.push({ p, wm });
+    }
+  }
+  const maxDim = Math.max(gmax[0]-gmin[0], gmax[1]-gmin[1], gmax[2]-gmin[2]) || 1;
+  const ns = 4.55 / maxDim;
+  const normMat = m4TransScale(-((gmin[0]+gmax[0])*0.5)*ns, -gmin[1]*ns, -((gmin[2]+gmax[2])*0.5)*ns, ns);
+
+  veh3d.opaqueMeshes = []; veh3d.blendMeshes = [];
+  const mats = gltf.materials || [];
+  for (const { p, wm } of items) {
+    const pos = readF(p.attributes.POSITION);
+    const norm = p.attributes.NORMAL !== undefined ? readF(p.attributes.NORMAL) : new Float32Array(pos.length);
+    const uv = p.attributes.TEXCOORD_0 !== undefined ? readF(p.attributes.TEXCOORD_0) : new Float32Array((pos.length/3)*2);
+    const idxData = p.indices !== undefined ? readIdx(p.indices) : null;
+    const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+    [[0,pos,3],[1,norm,3],[2,uv,2]].forEach(([loc, dat, sz]) => {
+      const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, dat, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, sz, gl.FLOAT, false, 0, 0);
+    });
+    if (idxData) { const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idxData.arr, gl.STATIC_DRAW); }
+    gl.bindVertexArray(null);
+
+    const md = mats[p.material ?? 0] || {}, pbr = md.pbrMetallicRoughness || {};
+    let tex = veh3d.whiteTex, hasTex = 0.0;
+    if (pbr.baseColorTexture !== undefined) {
+      const td = (gltf.textures || [])[pbr.baseColorTexture.index];
+      if (td && veh3d.textures[td.source]) { tex = veh3d.textures[td.source]; hasTex = 1.0; }
+    }
+    const entry = {
+      vao, count: idxData ? idxData.count : pos.length/3, glType: idxData ? idxData.glType : null,
+      modelMat: m4Mul(normMat, wm), baseColor: pbr.baseColorFactor || [1,1,1,1],
+      metallic: pbr.metallicFactor ?? 0.0, roughness: pbr.roughnessFactor ?? 0.5, tex, hasTex
+    };
+    if ((md.alphaMode || 'OPAQUE') === 'BLEND') veh3d.blendMeshes.push(entry);
+    else veh3d.opaqueMeshes.push(entry);
+  }
+  veh3d.loaded = true;
+  document.getElementById('veh3dLoader').classList.add('hidden');
+}
+
+async function fetchDefaultGlb() {
+  const ldr = document.getElementById('veh3dLoader'), msg = document.getElementById('veh3dLoadMsg'), sub = document.getElementById('veh3dLoadSub'), btns = document.getElementById('veh3dFileBtns');
+  ldr.classList.remove('hidden'); btns.style.display = 'none'; msg.textContent = 'Loading honda_city_2017.glb...';
+  try {
+    const r = await fetch('./honda_city_2017.glb');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    await parseAndUploadGlb(await r.arrayBuffer());
+  } catch (_) {
+    msg.textContent = 'Select or Drop honda_city_2017.glb';
+    sub.innerHTML = 'Browser local file policy (<code>file://</code>) blocked auto-fetch. Select or drop <code>honda_city_2017.glb</code> onto the studio.';
+    btns.style.display = 'flex';
+  }
+}
+
+function handleGlbFileSelect(file) {
+  if (!file) return;
+  const rd = new FileReader();
+  rd.onload = async e => { try { await parseAndUploadGlb(e.target.result); } catch (err) { document.getElementById('veh3dLoadMsg').textContent = err.message; } };
+  rd.readAsArrayBuffer(file);
+}
+const dropZone = document.getElementById('vehDropZone');
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', e => { e.preventDefault(); dropZone.classList.remove('dragover'); if (e.dataTransfer.files[0]) handleGlbFileSelect(e.dataTransfer.files[0]); });
+
+function toggleCamDropdown(e) { e.stopPropagation(); document.getElementById('camMoreWrap').classList.toggle('open'); }
+function setCamPreset(name) {
+  const p = CAM_PRESETS[name] || CAM_PRESETS.front34;
+  veh3d.goal.yaw = p.yaw; veh3d.goal.pitch = p.pitch; veh3d.goal.dist = p.dist; veh3d.goal.target = [...p.target];
+  document.querySelectorAll('.cam-capsule .btn-cam-pill').forEach(b => { if (b.id && b.id.startsWith('camBtn-')) b.classList.remove('active'); });
+  const btn = document.getElementById('camBtn-' + (name === 'reset' ? 'front34' : name));
+  if (btn) btn.classList.add('active');
+  document.getElementById('camMoreWrap').classList.remove('open');
+}
+function toggleAutoRotate() {
+  veh3d.autoRotate = !veh3d.autoRotate;
+  document.getElementById('btnAutoRotate').classList.toggle('teal-on', veh3d.autoRotate);
+}
+
+function bindVeh3DEvents() {
+  const st = document.getElementById('vehDropZone');
+  let mode = null, lx = 0, ly = 0;
+  st.addEventListener('contextmenu', e => e.preventDefault());
+  st.addEventListener('pointerdown', e => {
+    if (e.target.closest('button, a, .inspector-card, .info-wrap, .studio-loader, .cam-capsule')) return;
+    st.setPointerCapture(e.pointerId);
+    mode = (e.button === 2 || e.shiftKey) ? 'pan' : 'orbit';
+    lx = e.clientX; ly = e.clientY;
+  });
+  st.addEventListener('pointermove', e => {
+    if (!mode) return;
+    const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY;
+    if (mode === 'orbit') {
+      veh3d.goal.yaw -= dx * 0.0085;
+      veh3d.goal.pitch = Math.max(0.03, Math.min(1.48, veh3d.goal.pitch + dy * 0.0075));
+    } else {
+      const rx = Math.cos(veh3d.cam.yaw), rz = -Math.sin(veh3d.cam.yaw), sc = veh3d.cam.dist * 0.0014;
+      veh3d.goal.target[0] = Math.max(-1.5, Math.min(1.5, veh3d.goal.target[0] - rx * dx * sc));
+      veh3d.goal.target[2] = Math.max(-1.6, Math.min(1.6, veh3d.goal.target[2] - rz * dx * sc));
+      veh3d.goal.target[1] = Math.max(0.25, Math.min(1.30, veh3d.goal.target[1] + dy * sc));
+    }
+  });
+  const end = () => { mode = null; };
+  st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end);
+  st.addEventListener('wheel', e => {
+    e.preventDefault();
+    veh3d.goal.dist = Math.max(2.9, Math.min(9.5, veh3d.goal.dist * (1 + e.deltaY * 0.0011)));
+  }, { passive: false });
+}
+
+function buildMarkerPins() {
+  const layer = document.getElementById('veh3dMarkers');
+  layer.innerHTML = '';
+  VEH_MARKERS.forEach(m => {
+    const btn = document.createElement('button');
+    btn.className = 'marker-dot-btn'; btn.id = 'pin-' + m.id;
+    btn.innerHTML = `<span class="marker-num">${m.num}</span><span>${m.label}</span>`;
+    btn.onclick = e => { e.stopPropagation(); selectMarker(m.id); };
+    layer.appendChild(btn);
+  });
+}
+
+let activeInspSection = 'sec-arch';
+function selectMarker(id) {
+  const m = VEH_MARKERS.find(x => x.id === id); if (!m) return;
+  veh3d.selectedMarkerId = id;
+  document.querySelectorAll('.marker-dot-btn').forEach(p => p.classList.toggle('selected', p.id === 'pin-' + id));
+  document.getElementById('inspTitle').textContent = m.title;
+  document.getElementById('inspBadge').textContent = m.badge;
+  document.getElementById('inspRole').textContent = m.role;
+  document.getElementById('inspParam').textContent = m.param;
+  document.getElementById('inspActivity').textContent = 'Related: ' + m.act;
+  activeInspSection = m.sec;
+  document.getElementById('veh3dInspector').classList.add('open');
+}
+function closeMarkerInspector() {
+  veh3d.selectedMarkerId = null;
+  document.querySelectorAll('.marker-dot-btn').forEach(p => p.classList.remove('selected'));
+  document.getElementById('veh3dInspector').classList.remove('open');
+}
+function jumpToInspSection() { focusSection(activeInspSection); }
+function toggleMarkers() {
+  veh3d.showMarkers = !veh3d.showMarkers;
+  document.getElementById('veh3dMarkers').classList.toggle('visible', veh3d.showMarkers);
+  document.getElementById('btnExploreMarkers').classList.toggle('active', veh3d.showMarkers);
+  if (!veh3d.showMarkers) closeMarkerInspector();
+}
+
+function projectToScreen(pt) {
+  const m = veh3d.vpMat, [x,y,z] = pt;
+  const cx = m[0]*x+m[4]*y+m[8]*z+m[12], cy = m[1]*x+m[5]*y+m[9]*z+m[13], cw = m[3]*x+m[7]*y+m[11]*z+m[15];
+  if (cw <= 0.05) return null;
+  return { x: (cx/cw*0.5 + 0.5)*veh3d.width, y: (0.5 - cy/cw*0.5)*veh3d.height };
+}
+
+function draw3DOverlayAndMarkers() {
+  if (veh3d.showMarkers) {
+    VEH_MARKERS.forEach(mk => {
+      const el = document.getElementById('pin-' + mk.id); if (!el) return;
+      const sp = projectToScreen(mk.pos);
+      if (!sp || sp.x < 24 || sp.x > veh3d.width - 24 || sp.y < 24 || sp.y > veh3d.height - 24) {
+        el.style.opacity = '0'; el.style.pointerEvents = 'none';
+      } else {
+        el.style.opacity = '1'; el.style.pointerEvents = 'auto';
+        el.style.left = sp.x.toFixed(1) + 'px'; el.style.top = sp.y.toFixed(1) + 'px';
+      }
+    });
+  }
+}
+
+function renderVeh3DLoop(ts) {
+  const dt = veh3d.lastTs ? Math.min(0.05, (ts - veh3d.lastTs) / 1000) : 0.016;
+  veh3d.lastTs = ts; veh3d.phase += dt;
+  if (veh3d.autoRotate) veh3d.goal.yaw += 0.24 * dt;
+  const k = 1 - Math.exp(-10.0 * dt);
+  veh3d.cam.yaw += (veh3d.goal.yaw - veh3d.cam.yaw) * k;
+  veh3d.cam.pitch += (veh3d.goal.pitch - veh3d.cam.pitch) * k;
+  veh3d.cam.dist += (veh3d.goal.dist - veh3d.cam.dist) * k;
+  for (let i = 0; i < 3; i++) veh3d.cam.target[i] += (veh3d.goal.target[i] - veh3d.cam.target[i]) * k;
+
+  const gl = veh3d.gl;
+  if (gl && veh3d.width > 10 && veh3d.height > 10) {
+    const c = veh3d.cam;
+    const eye = [c.target[0]+c.dist*Math.cos(c.pitch)*Math.sin(c.yaw), c.target[1]+c.dist*Math.sin(c.pitch), c.target[2]+c.dist*Math.cos(c.pitch)*Math.cos(c.yaw)];
+    const vp = m4Mul(m4Perspective(35*Math.PI/180, veh3d.width/veh3d.height, 0.1, 60), m4LookAt(eye, c.target, [0,1,0]));
+    veh3d.vpMat = vp;
+
+    const op = getCurrentLiveOp();
+    const effMode = (op.regPct > 0 && op.v_kmh > 2) ? 'regen' : activeMode;
+    const modeRgb = hexToRgb01((MODE_3D_BADGES[effMode] || MODE_3D_BADGES.ev).col);
+
+    gl.clearColor(0,0,0,0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
+
+    gl.useProgram(veh3d.progFloor);
+    gl.uniformMatrix4fv(gl.getUniformLocation(veh3d.progFloor, 'uVP'), false, vp);
+    gl.uniform3fv(gl.getUniformLocation(veh3d.progFloor, 'uModeCol'), modeRgb);
+    gl.uniform1f(gl.getUniformLocation(veh3d.progFloor, 'uPhase'), veh3d.phase);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+    gl.bindVertexArray(veh3d.floorVao); gl.drawArrays(gl.TRIANGLES, 0, veh3d.floorCount);
+    gl.depthMask(true);
+
+    if (veh3d.loaded) {
+      const p = veh3d.progCar; gl.useProgram(p);
+      gl.uniformMatrix4fv(gl.getUniformLocation(p, 'uVP'), false, vp);
+      gl.uniform3fv(gl.getUniformLocation(p, 'uCamPos'), eye);
+      gl.uniform1i(gl.getUniformLocation(p, 'uTex'), 0); gl.activeTexture(gl.TEXTURE0);
+      const lM = gl.getUniformLocation(p,'uModel'), lBC = gl.getUniformLocation(p,'uBaseColor'),
+            lMe = gl.getUniformLocation(p,'uMetallic'), lRg = gl.getUniformLocation(p,'uRoughness'), lHT = gl.getUniformLocation(p,'uHasTex');
+      const drawList = list => {
+        for (const m of list) {
+          gl.uniformMatrix4fv(lM, false, m.modelMat); gl.uniform4fv(lBC, m.baseColor);
+          gl.uniform1f(lMe, m.metallic); gl.uniform1f(lRg, m.roughness); gl.uniform1f(lHT, m.hasTex);
+          gl.bindTexture(gl.TEXTURE_2D, m.tex); gl.bindVertexArray(m.vao);
+          if (m.glType) gl.drawElements(gl.TRIANGLES, m.count, m.glType, 0);
+          else gl.drawArrays(gl.TRIANGLES, 0, m.count);
+        }
+      };
+      gl.disable(gl.BLEND); gl.depthMask(true); drawList(veh3d.opaqueMeshes);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); drawList(veh3d.blendMeshes);
+      gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null);
+    }
+    draw3DOverlayAndMarkers();
+  }
+  requestAnimationFrame(renderVeh3DLoop);
+}
+
+// ============================================================================
+// HYBRID OPERATING MODES & INTERACTIVE POWERTRAIN CONTROL BENCH
+// ============================================================================
+let activeMode = 'ev';
+const MODE_BENCH_DEFAULTS = {
+  ev: { v: 45, t: 35, r: 0 }, hybrid: { v: 65, t: 85, r: 0 },
+  engine: { v: 90, t: 20, r: 0 }, regen: { v: 55, t: 0, r: 60 }, charge: { v: 0, t: 0, r: 0 }
+};
+
+function setHybridMode(mode, syncBench = true) {
+  activeMode = mode;
+  if (syncBench && MODE_BENCH_DEFAULTS[mode]) {
+    const d = MODE_BENCH_DEFAULTS[mode];
+    document.getElementById('ctrlSpeed').value = d.v;
+    document.getElementById('ctrlTorque').value = d.t;
+    document.getElementById('ctrlRegen').value = d.r;
+  }
+
+  document.querySelectorAll('.mode-card-btn').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById('modeBtn-' + mode); if (btn) btn.classList.add('active');
+  const meta = MODE_3D_BADGES[mode] || MODE_3D_BADGES.ev;
+  document.getElementById('modeNarrative').innerHTML = meta.txt;
+  document.getElementById('modeNarrativeWrap').style.borderLeftColor = meta.col;
+
+  document.querySelectorAll('.flow-path').forEach(p => { p.className.baseVal = 'flow-path'; p.removeAttribute('marker-end'); });
+  document.querySelectorAll('.pt-node').forEach(n => { n.className.baseVal = 'pt-node node-off'; });
+  const setP = (id, cls, mk) => { const e = document.getElementById(id); if (e) { e.className.baseVal = 'flow-path ' + cls; if (mk) e.setAttribute('marker-end', `url(#${mk})`); } };
+  const setN = (id, cls) => { const e = document.getElementById(id); if (e) e.className.baseVal = 'pt-node ' + cls; };
+
+  document.getElementById('status-ice').textContent = 'STATE: OFF';
+  document.getElementById('status-gen').textContent = 'IDLE';
+  document.getElementById('status-clutch').textContent = 'OPEN';
+  document.getElementById('status-motor').textContent = 'IDLE';
+
+  if (mode === 'ev') {
+    ['node-batt','node-boost','node-inv','node-motor','node-wheels'].forEach(n => setN(n, 'node-elec'));
+    setP('path-batt-boost','active-elec','arrBlue'); setP('path-boost-inv','active-elec','arrBlue');
+    setP('path-inv-motor','active-elec','arrBlue'); setP('path-motor-wheels','active-mech','arrOrange');
+    document.getElementById('status-motor').textContent = 'ELECTRIC DRIVE';
+    document.getElementById('status-regen-lbl').textContent = 'EV PROPULSION';
+  } else if (mode === 'hybrid') {
+    setN('node-ice','node-mech'); setN('node-gen','node-elec'); setN('node-boost','node-elec'); setN('node-inv','node-elec');
+    setN('node-batt','node-elec'); setN('node-motor','node-elec'); setN('node-wheels','node-mech');
+    setP('path-ice-gen','active-mech','arrOrange'); setP('path-gen-pcu','active-elec','arrBlue');
+    setP('path-batt-boost','active-elec','arrBlue'); setP('path-boost-inv','active-elec','arrBlue');
+    setP('path-inv-motor','active-elec','arrBlue'); setP('path-motor-wheels','active-mech','arrOrange');
+    document.getElementById('status-ice').textContent = 'SERIES RUNNING';
+    document.getElementById('status-gen').textContent = 'AC→DC GEN';
+    document.getElementById('status-motor').textContent = 'HYBRID DRIVE';
+    document.getElementById('status-regen-lbl').textContent = 'SERIES HYBRID';
+  } else if (mode === 'engine') {
+    setN('node-ice','node-mech'); setN('node-clutch','node-mech'); setN('node-wheels','node-mech');
+    setP('path-ice-clutch','active-mech','arrOrange'); setP('path-clutch-wheels','active-mech','arrOrange');
+    document.getElementById('status-ice').textContent = 'CRUISE DRIVE';
+    document.getElementById('status-clutch').textContent = 'LOCKED';
+    document.getElementById('status-regen-lbl').textContent = 'DIRECT ENGINE';
+  } else if (mode === 'regen') {
+    ['node-wheels','node-motor','node-inv','node-boost','node-batt'].forEach(n => setN(n, 'node-regen'));
+    setP('path-regen-wheels','active-regen','arrGreen'); setP('path-regen-inv','active-regen','arrGreen');
+    setP('path-regen-boost','active-regen','arrGreen'); setP('path-regen-batt','active-regen','arrGreen');
+    document.getElementById('status-motor').textContent = 'REGEN GEN';
+    document.getElementById('status-regen-lbl').textContent = 'RECOVERY';
+  } else if (mode === 'charge') {
+    setN('node-ice','node-mech'); setN('node-gen','node-elec'); setN('node-boost','node-elec'); setN('node-batt','node-regen');
+    setP('path-ice-gen','active-mech','arrOrange'); setP('path-gen-pcu','active-elec','arrBlue'); setP('path-gen-batt','active-regen','arrGreen');
+    document.getElementById('status-ice').textContent = 'CHARGING ON';
+    document.getElementById('status-gen').textContent = 'SUPPLYING DC';
+    document.getElementById('status-regen-lbl').textContent = 'CHARGING';
+  }
+  updateLiveTwin();
+}
+
+function getCurrentLiveOp() {
+  const v_kmh = +document.getElementById('ctrlSpeed').value, T_req = +document.getElementById('ctrlTorque').value;
+  const regPct = +document.getElementById('ctrlRegen').value, soc = +document.getElementById('ctrlSoc').value, auxW = +document.getElementById('ctrlAux').value;
+  const vms = v_kmh / 3.6;
+  const F_road = 0.5 * PARAMS.rho * PARAMS.Cd * PARAMS.A * vms*vms + PARAMS.mu * PARAMS.m_test * PARAMS.g;
+  const rpm = Math.min(13300, (vms / (2 * Math.PI * PARAMS.r_w)) * 60 * PARAMS.G);
+  const wm = rpm * 2 * Math.PI / 60;
+  let T_m = T_req;
+  if (regPct > 0 && v_kmh > 2) T_m = -Math.min(140, (regPct / 100) * 120);
+  const P_mech_kW = (T_m * wm) / 1000.0, eta_chain = PARAMS.eta_T * PARAMS.eta_M * PARAMS.eta_PC;
+  const P_batt_kW = P_mech_kW >= 0 ? (P_mech_kW / eta_chain + auxW/1000) : (P_mech_kW * PARAMS.regen_R * eta_chain + auxW/1000);
+  const I_batt = (P_batt_kW * 1000) / PARAMS.V_pack_nom;
+  const vdc = Math.min(570, Math.max(172.8, 172.8 + (Math.abs(P_mech_kW)/80)*397.2));
+  return { v_kmh, T_m, regPct, soc, auxW, F_road, rpm, P_mech_kW, P_batt_kW, I_batt, vdc, eta_chain };
+}
+
+function updateLiveTwin() {
+  const op = getCurrentLiveOp();
+  document.getElementById('lblSpeed').textContent = `${op.v_kmh} km/h`;
+  document.getElementById('lblTorque').textContent = `${op.T_m >= 0 ? op.T_m : 0} N·m`;
+  document.getElementById('lblRegen').textContent = `${op.regPct} %`;
+  document.getElementById('lblSocCtrl').textContent = `${op.soc} %`;
+  document.getElementById('lblAux').textContent = `${op.auxW} W`;
+
+  document.getElementById('liveFtrac').textContent = `${op.F_road.toFixed(1)} N`;
+  document.getElementById('liveMotorOut').textContent = `${Math.round(op.rpm).toLocaleString()} rpm · ${op.P_mech_kW.toFixed(1)} kW`;
+  const sp = op.P_batt_kW >= 0 ? '+' : '', si = op.I_batt >= 0 ? '+' : '';
+  document.getElementById('liveBattElec').textContent = `${sp}${op.P_batt_kW.toFixed(1)} kW · ${si}${op.I_batt.toFixed(1)} A`;
+  const sr = -(op.I_batt / 5.0) * (100 / 60);
+  document.getElementById('liveSocTrend').textContent = `SoC rate: ${sr >= 0 ? '+' : ''}${sr.toFixed(2)} %/min (1P basis)`;
+  document.getElementById('liveDcVolt').textContent = `${Math.round(op.vdc)} V`;
+  document.getElementById('liveChainEff').textContent = `${(op.eta_chain * 100).toFixed(1)} %`;
+
+  document.getElementById('status-wheels').textContent = `${op.v_kmh.toFixed(1)} km/h`;
+  document.getElementById('status-boost').textContent = `V_dc: ${Math.round(op.vdc)} V`;
+  document.getElementById('status-batt').textContent = `SoC: ${op.soc.toFixed(1)}%`;
+
+  const effMode = (op.regPct > 0 && op.v_kmh > 2) ? 'regen' : activeMode;
+  const meta = MODE_3D_BADGES[effMode] || MODE_3D_BADGES.ev;
+  const chip = document.getElementById('veh3dModeChip');
+  chip.className = 'live-mode-chip ' + meta.cls;
+  document.getElementById('veh3dModeText').textContent = `${meta.label} · ${op.v_kmh.toFixed(0)} km/h · ${sp}${op.P_batt_kW.toFixed(1)} kW`;
+  document.getElementById('presTelemLine').textContent = `ACTIVE: ${meta.label}  |  SPEED: ${op.v_kmh} km/h  |  MOTOR: ${Math.round(op.rpm).toLocaleString()} rpm · ${op.P_mech_kW.toFixed(1)} kW  |  BATT: ${sp}${op.P_batt_kW.toFixed(1)} kW · ${op.soc}% SoC`;
+}
+
+function resetBaseline() {
+  document.getElementById('ctrlSpeed').value = 45;
+  document.getElementById('ctrlTorque').value = 35;
+  document.getElementById('ctrlRegen').value = 0;
+  document.getElementById('ctrlSoc').value = 60;
+  document.getElementById('ctrlAux').value = 500;
+  setHybridMode('ev');
+  setCamPreset('reset');
+}
+
+window.addEventListener('resize', resizeVeh3D);
+window.addEventListener('DOMContentLoaded', () => {
+  initWebGLStudio();
+  fetchDefaultGlb();
+  if (window.ResizeObserver) new ResizeObserver(() => resizeVeh3D()).observe(document.getElementById('vehDropZone'));
+  setHybridMode('ev');
+});
+</script>
+</body>
+</html>
